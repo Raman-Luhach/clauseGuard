@@ -17,6 +17,12 @@ app serves them through ONNX Runtime. A **browser extension** ([docs/EXTENSION.m
 highlights flagged clauses on any web page. A **joint model** (one encoder for all three
 modules) is trained as an experiment and compared with the three specialists.
 
+On top of the classifiers, an **interactive assistant** ([docs/ASSISTANT.md](docs/ASSISTANT.md))
+answers questions about a document with cited clauses, checks which expected protections are
+missing, compares two documents or versions, suggests questions to ask before agreeing, and
+lets an agent (Claude with tool use) plan the analysis. The classifiers stay the source of
+truth for risk; every feature also works without an LLM.
+
 See [docs/PLAN.md](docs/PLAN.md) for the full plan.
 
 ## Setup
@@ -30,18 +36,22 @@ make cv          # 5-fold cross-validation of the privacy baseline
 make example     # analyses one sample document per type
 make check       # lint + tests + smoke runs + GPU session in miniature: run before the GPU
 make serve       # web UI + API on http://127.0.0.1:8000 (API docs at /docs)
+make retrieval   # retrieval models for Q&A and comparison (~180 MB, checksum-verified)
+make evaluate-assistant  # Q&A, comparison, missing-protection and latency evaluation
 ```
 
 ## Web app and API
 
 `make serve` starts the web UI and REST API. The user uploads a PDF or text file (or pastes
 text); the router pre-selects the document type, which the user can change; the result is the
-highlighted document, the flagged clauses with explanations, the risk score and, for privacy
-policies, the protections found and missing. If the chosen type looks wrong, a warning says so.
+highlighted document, the flagged clauses with three-part explanations (and, for high-severity
+clauses, questions to ask), the risk score, the protection checklist, and an "Ask this
+document" box. `/compare` compares two documents or versions and has an agent box for
+requests about both. If the chosen type looks wrong, a warning says so.
 
-The site has six pages, all served by the same app with a shared header and footer
+The site has seven pages, all served by the same app with a shared header and footer
 (`web/static/pages/`, `web/static/partials/`; light and dark themes, works on phones):
-`/` (home), `/analyze` (the analyser: risk gauge, severity tiles, risk by group, filters and
+`/` (home), `/compare` (document comparison and the agent), `/analyze` (the analyser: risk gauge, severity tiles, risk by group, filters and
 search, copy / download / print the report), `/how-it-works` (pipeline and all 40 categories,
 from `/taxonomy`), `/models` (test results and live model status), `/extension` (download and
 install the browser extension) and `/about` (privacy, limitations, data licences).
@@ -50,11 +60,19 @@ install the browser extension) and `/about` (privacy, limitations, data licences
 curl -F file=@agreement.pdf http://127.0.0.1:8000/analyze                 # type detected
 curl -F document_type=tos -F "text=<terms.txt" http://127.0.0.1:8000/analyze
 curl -F "text=<page.txt" http://127.0.0.1:8000/detect                       # just the type
+curl -F document_type=privacy -F "text=<policy.txt" -F "question=Do they sell my data?" \
+     http://127.0.0.1:8000/ask
+curl -F document_type=tos -F "old_text=<old.txt" -F "new_text=<new.txt" http://127.0.0.1:8000/compare
+curl -F "message=Did anything get worse?" -F "text=<old.txt" -F "text_b=<new.txt" \
+     http://127.0.0.1:8000/agent
 ```
 
 | Endpoint | Purpose |
 |---|---|
 | `GET /` | the web site (also `/analyze`, `/how-it-works`, `/models`, `/extension`, `/about`) |
+| `POST /ask` | answer a question from the document's clauses, with verified citations |
+| `POST /compare` | clauses added, removed and changed between two documents, and the risk direction |
+| `POST /agent` | the agent: plans the tools to run for a request about one or two documents |
 | `GET /taxonomy` | every category per document type, with severity and risk group |
 | `GET /extension.zip` | the browser extension, zipped for "Load unpacked" |
 | `GET /health` | which modules have a model (503 if none) |
@@ -113,6 +131,11 @@ clauseguard evaluate tos [--run ID] [--split test --final]
 clauseguard models list tos | models select tos RUN_ID
 clauseguard analyze FILE.pdf|FILE.txt [--type tos|privacy|contract|auto|all] [--json]
 clauseguard detect FILE.pdf|FILE.txt                 # suggested document type
+clauseguard ask FILE "Can they share my data?" [--type privacy] [--json]
+clauseguard compare OLD NEW [--type tos] [--all] [--json]
+clauseguard agent "Did anything get worse?" OLD [NEW] [--type tos] [--json]
+clauseguard retrieval download | retrieval status    # embedder + re-ranker for Q&A/compare
+clauseguard evaluate-assistant                       # -> reports/generated/assistant_eval.md
 clauseguard router train                             # the document-type router (CPU)
 clauseguard retune tos [--target-recall 0.9]         # re-tune a run's thresholds, no training
 clauseguard screening tos [--flags-kept 0.99]        # TF-IDF screening for a transformer run
@@ -137,8 +160,8 @@ Prefix commands with `uv run` (or activate `.venv`). Set `CLAUSEGUARD_DEBUG=1` t
 
 - the document type and the model run used;
 - a 0–100 risk score and band;
-- for privacy policies, the protections found and missing (choices, access/deletion, security, retention);
-- one finding per flagged clause, with its text, character offsets into the cleaned text, page (for PDFs), labels with confidence, risk group, severity and a plain-language explanation;
+- the protection checklist (`protection_check`): each expected protection present (with the clause that provides it), missing or not applicable;
+- one finding per flagged clause, with its text, character offsets into the cleaned text, page (for PDFs), labels with confidence, risk group, severity, a plain-language explanation (also in three parts: what it says, what it means, why it was flagged) and, for high-severity clauses, suggested questions and points to consider;
 - warnings and a disclaimer.
 
 ## Layout
@@ -146,13 +169,15 @@ Prefix commands with `uv run` (or activate `.venv`). Set `CLAUSEGUARD_DEBUG=1` t
 ```
 configs/            tos.yaml, privacy.yaml, contract.yaml (labels, models, modifiers, data settings)
                     taxonomy.yaml (risk groups, severities, definitions, explanation templates)
+                    protections.yaml (missing-protection checklist), suggestions.yaml
 src/clauseguard/
   ingestion/        PDF extraction, cleaning (offset-preserving), sentence segmentation, language check
   data/             download manifest + downloader, dataset converters, unit tables, data cards
   models/           majority / TF-IDF / transformer, thresholds, training, run registry
   evaluation/       metrics, error analysis, reports
   scoring/          document risk score, severity modifiers and expected statements
-  explain/          template explanations, optional Claude explanations
+  explain/          template explanations and suggestions, optional Claude explanations
+  assistant/        protection checklist, retrieval, Q&A, comparison, the agent
   modules/          analyzer: segment -> classify -> findings -> score
   pipeline.py       analyze(document_type, text|path|pdf_bytes) with a result cache
   web/              FastAPI app + static web UI (no build step)
@@ -163,9 +188,10 @@ src/clauseguard/
   deploy.py         package served models for the Docker image
   monitoring.py     metadata-only request log, drift summary
   cli.py
+eval/               assistant evaluation data: questions, comparison pairs, protection statuses
 configs/robustness/ hand-written paraphrase, negation and neutral cases per module
 docs/               TRAINING.md (GPU sessions: Lambda, Kaggle), DEPLOY.md (Docker, Hugging Face
-                    Spaces), EXTENSION.md (browser extension), ERROR_ANALYSIS.md
+                    Spaces), EXTENSION.md (browser extension), ERROR_ANALYSIS.md, ASSISTANT.md
 extension/          the browser extension (Chrome, Edge, Brave, Arc; Manifest V3)
 notebooks/          train_on_gpu.ipynb (the Kaggle/Colab notebook)
 scripts/            train_on_gpu.sh (the whole GPU job on any Linux GPU machine)

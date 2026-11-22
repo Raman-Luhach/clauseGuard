@@ -22,6 +22,7 @@ COPY src ./src
 COPY configs ./configs
 COPY examples ./examples
 COPY extension ./extension
+COPY eval ./eval
 RUN uv sync --frozen --no-default-groups --group serve --group llm
 
 COPY deploy/models ./artifacts
