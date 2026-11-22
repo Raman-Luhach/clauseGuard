@@ -1,0 +1,102 @@
+# Document-comparison evaluation pairs. Each pair is an example document (the "old" version)
+# and a "new" version made by applying the listed edits by hand-written exact replacements,
+# so the true changes are known. Every `find` must occur exactly once in the base document.
+#
+# Edit kinds:
+#   change: replace `find` with `replace`
+#   add:    insert `text` after `after` (a sentence of the base document)
+#   remove: delete `find`
+#   noise:  a formatting change that should NOT be reported (replaced everywhere)
+#   move:   cut `find` and paste it after `after`; should NOT be reported as a change
+# `accept`: the change kinds that count as detecting the edit. Privacy policies are compared
+# by paragraph, so a sentence added to or removed from a paragraph shows as that paragraph
+# "changed". `effect`: the expected risk direction, when the classifier should see one.
+
+pairs:
+  - id: tos-update
+    base: examples/github-terms-of-service.txt
+    document_type: tos
+    description: Notice of changes removed, arbitration added, data export removed.
+    edits:
+      - kind: change
+        find: "We may modify this agreement, but we will give you 30 days' notice of material changes."
+        replace: "We may modify this agreement at any time, without notice to you."
+        accept: [changed]
+      - kind: remove
+        find: "So while we may modify this agreement at any time, we will notify users of any material changes and give you time to adjust to them."
+        accept: [removed]
+      - kind: add
+        after: "You may cancel this agreement and close your Account at any time."
+        text: "Any dispute arising out of these Terms will be resolved by binding individual arbitration, and you waive any right to bring or join a class action."
+        accept: [added]
+        effect: worse
+      - kind: remove
+        find: "Upon request, we will make a reasonable effort to provide an Account owner with a copy of your lawful, non-infringing Account contents after Account cancellation, termination, or downgrade."
+        accept: [removed]
+
+  - id: privacy-update
+    base: examples/github-privacy-statement.txt
+    document_type: privacy
+    description: Deletion right removed, sharing with advertisers added, retention extended.
+    edits:
+      - kind: remove
+        find: "* Right to request Deletion: You reserve the right to request the deletion of your data, barring a few exceptions. Such exceptions include circumstances where we are required to retain data to comply with legal obligations, detect fraudulent activity, investigate reports of abuse or other violations of our Terms of Service, or rectify security issues. Upon receiving your verified request, we will promptly delete your personal information (unless an exception applies), and instruct our service providers to do the same. We employ brief retention terms by design."
+        accept: [removed, changed]
+      - kind: add
+        after: "GitHub uses administrative, technical, and physical security controls where appropriate to protect your Personal Data."
+        text: "\n\nAdvertising Partners\n\nWe share your browsing history, device identifiers and the repositories you visit with advertising partners, who use this information to show you personalised advertising on other websites."
+        accept: [added]
+        effect: worse
+      - kind: change
+        find: "We’ll retain your Personal Data as long as your account is active and as needed to fulfill contractual obligations, comply with legal requirements, resolve disputes, and enforce agreements."
+        replace: "We may retain your Personal Data indefinitely, including after your account is closed."
+        accept: [changed]
+
+  - id: contract-update
+    base: examples/cuad-test-contract.txt
+    document_type: contract
+    description: One-sided termination notice, a non-compete and liquidated damages added, written-amendment rule removed.
+    edits:
+      - kind: change
+        find: "A six (6) months notice must be given by either party of their intention to terminate relations due to any reason other than breach of this agreement."
+        replace: "A twelve (12) months notice must be given by the Customer of its intention to terminate relations, while the Manufacturer may terminate this agreement at any time without notice."
+        accept: [changed]
+      - kind: add
+        after: "1.2 Term This agreement is for a term of ten (10) years."
+        text: " During the term of this agreement and for five (5) years after it ends, the Customer shall not sell, market or distribute any product that competes with the Products."
+        accept: [added]
+        effect: worse
+      - kind: add
+        after: "Amendments to this agreement must be in writing, signed by the duly authorized officers of the parties."
+        text: " If the Customer terminates this agreement before the end of the term, the Customer shall pay the Manufacturer liquidated damages of USD 500,000."
+        accept: [added]
+        effect: worse
+      - kind: remove
+        find: "Amendments to this agreement must be in writing, signed by the duly authorized officers of the parties."
+        accept: [removed]
+
+  - id: tos-formatting
+    base: examples/github-terms-of-service.txt
+    document_type: tos
+    description: Formatting only (straight quotes, spacing); nothing should be reported.
+    edits:
+      - kind: noise
+        find: "’"
+        replace: "'"
+      - kind: noise
+        find: "  "
+        replace: " "
+
+  - id: privacy-reorder
+    base: examples/github-privacy-statement.txt
+    document_type: privacy
+    description: A section moved and one sentence reworded without changing its meaning.
+    edits:
+      - kind: move
+        find: "Security\n\nGitHub uses administrative, technical, and physical security controls where appropriate to protect your Personal Data."
+        after: "If you still have questions about your covered information or anything else in our Privacy Statement, please send an email to privacy[at]github[dot]com."
+      - kind: change
+        find: "We’ll retain your Personal Data as long as your account is active and as needed to fulfill contractual obligations, comply with legal requirements, resolve disputes, and enforce agreements."
+        replace: "We keep your Personal Data while your account is active and as long as needed to fulfil contractual obligations, comply with the law, resolve disputes and enforce agreements."
+        accept: [changed]
+        effect: neutral

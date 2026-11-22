@@ -1,0 +1,43 @@
+# Expected missing-protection results, checked by hand against the documents.
+# For the example documents every checklist item is listed; for the comparison pairs, only
+# the items the edits are meant to change. Statuses: present, missing, not_applicable.
+
+documents:
+  examples/github-terms-of-service.txt:
+    document_type: tos
+    expected:
+      notice_of_changes: present        # "we will give you 30 days' notice of material changes"
+      notice_before_termination: missing  # "with or without cause, with or without notice"
+      right_to_cancel: present          # "You may cancel this agreement ... at any time"
+      refunds: missing                  # "There will be no refunds or credits ..."
+      data_export: present              # "provide an Account owner with a copy of ... contents"
+      arbitration_opt_out: not_applicable  # no arbitration clause
+  examples/github-privacy-statement.txt:
+    document_type: privacy
+    expected:
+      access_to_data: present
+      data_deletion: present
+      opt_out_choices: present
+      data_security: present
+      retention_period: present
+      notice_of_policy_changes: present  # "at least 30 days prior notice"
+      privacy_contact: present           # privacy[at]github[dot]com
+      sale_of_data: present              # "we do not sell your data"
+  examples/cuad-test-contract.txt:
+    document_type: contract
+    expected:
+      liability_cap: missing            # only insurance and force majeure mention liability
+      termination_right: present        # six months' notice; summary termination on breach
+      renewal_notice: present           # notice of intention to terminate (renews every 10 years)
+      cure_period: present              # 21 days to rectify a breach
+      dispute_resolution: present       # arbitration, section 8
+      governing_law: present            # laws of England
+      confidentiality: missing          # no confidentiality clause
+      written_amendments: present       # "Amendments ... must be in writing, signed"
+
+pairs:
+  tos-update:
+    data_export: missing                # the copy-of-contents sentence was removed
+    arbitration_opt_out: missing        # arbitration added without an opt-out
+  contract-update:
+    written_amendments: missing         # the written-amendment rule was removed

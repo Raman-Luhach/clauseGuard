@@ -1,0 +1,149 @@
+# Ask-the-Document evaluation set, on the three example documents in examples/.
+#
+# Each question lists `gold`: distinctive substrings of the clause(s) that answer it (matched
+# case-insensitively, whitespace-insensitively). A retrieved or cited clause is correct when
+# its text contains any gold substring. `answerable: false` questions are not addressed by the
+# document; the right behaviour is to say so.
+#
+# Human ratings (correctness and faithfulness, 1-3) are collected separately: the evaluation
+# writes a rating sheet next to its report (see docs/ASSISTANT.md).
+
+documents:
+  tos: examples/github-terms-of-service.txt
+  privacy: examples/github-privacy-statement.txt
+  contract: examples/cuad-test-contract.txt
+
+questions:
+  # ---- Terms of service (GitHub)
+  - id: tos-01
+    document: tos
+    question: Can GitHub change these terms, and will I be told?
+    gold: ["give you 30 days' notice of material changes", "we will notify users of any material changes"]
+  - id: tos-02
+    document: tos
+    question: Can I cancel my account whenever I want?
+    gold: ["You may cancel this agreement and close your Account at any time", "You can cancel your Account at any time"]
+  - id: tos-03
+    document: tos
+    question: Will I get a refund if I downgrade or stop paying part way through a month?
+    gold: ["no refunds or credits for partial months", "Billing Schedule; No Refunds", "non-refundable"]
+  - id: tos-04
+    document: tos
+    question: Can GitHub close my account without warning me?
+    gold: ["the right to suspend or terminate your access"]
+  - id: tos-05
+    document: tos
+    question: How old do I have to be to use GitHub?
+    gold: ["at least 13 years of age", "Users under 13"]
+  - id: tos-06
+    document: tos
+    question: Who owns the content I post?
+    gold: ["You own the content you post on GitHub", "does not claim ownership"]
+  - id: tos-07
+    document: tos
+    question: Which country's or state's law applies to these terms?
+    gold: ["laws of the State of California"]
+  - id: tos-08
+    document: tos
+    question: Is GitHub responsible if I lose money because the service goes down?
+    gold: ["will not be liable for damages or losses", "Limitation of Liability"]
+  - id: tos-09
+    document: tos
+    question: Can I get a copy of my repositories after my account is closed?
+    gold: ["copy of your lawful, non-infringing Account contents"]
+  - id: tos-10
+    document: tos
+    question: Does the subscription include free shipping on hardware orders?
+    answerable: false
+  - id: tos-11
+    document: tos
+    question: How many vacation days do GitHub employees get?
+    answerable: false
+
+  # ---- Privacy policy (GitHub)
+  - id: privacy-01
+    document: privacy
+    question: Does GitHub sell my personal data?
+    gold: ["we do not sell your data", "We do not sell your covered information", "do not “sell” or “share”"]
+  - id: privacy-02
+    document: privacy
+    question: Can I ask GitHub to delete my data?
+    gold: ["request the deletion of your data", "we will promptly delete your personal information", "To make an access, deletion, correction, or opt-out request"]
+  - id: privacy-03
+    document: privacy
+    question: How long does GitHub keep my personal data?
+    gold: ["retain your Personal Data as long as your account is active", "we may retain certain data"]
+  - id: privacy-04
+    document: privacy
+    question: How do I contact GitHub about a privacy request?
+    gold: ["privacy[at]github[dot]com", "Contact us via our contact form"]
+  - id: privacy-05
+    document: privacy
+    question: How does GitHub protect my data?
+    gold: ["physical security controls"]
+  - id: privacy-06
+    document: privacy
+    question: Will I be notified if the privacy statement changes?
+    gold: ["If there are material changes to the statement"]
+  - id: privacy-07
+    document: privacy
+    question: What happens if my browser sends a Do Not Track signal?
+    gold: ["Do Not Track (DNT) signal"]
+  - id: privacy-08
+    document: privacy
+    question: Does GitHub use cookies for analytics?
+    gold: ["online analytics products that use cookies", "Non-essential Cookies"]
+  - id: privacy-09
+    document: privacy
+    question: Can I return a product within 30 days for a full refund?
+    answerable: false
+  - id: privacy-10
+    document: privacy
+    question: What interest rate is charged on late invoices?
+    answerable: false
+
+  # ---- Contract (CUAD supply agreement)
+  - id: contract-01
+    document: contract
+    question: How long does this agreement last?
+    gold: ["for a term of ten (10) years"]
+  - id: contract-02
+    document: contract
+    question: Does the agreement renew automatically?
+    gold: ["automatically renewed at the end of every ten (10) year term"]
+  - id: contract-03
+    document: contract
+    question: How much notice must be given to end the relationship?
+    gold: ["six (6) months notice"]
+  - id: contract-04
+    document: contract
+    question: What happens if one party breaches the agreement?
+    gold: ["21 days from the date of notification", "summarily terminate this Agreement", "Notice of Breach"]
+  - id: contract-05
+    document: contract
+    question: Which law governs the agreement?
+    gold: ["governed by the Laws of England"]
+  - id: contract-06
+    document: contract
+    question: How are disputes between the parties resolved?
+    gold: ["Any and all disputes, claims or differences"]
+  - id: contract-07
+    document: contract
+    question: Does the customer have to carry insurance?
+    gold: ["maintain product liability insurance"]
+  - id: contract-08
+    document: contract
+    question: When does the customer have to pay for an order?
+    gold: ["50% of the Total Order Cost", "Payment terms"]
+  - id: contract-09
+    document: contract
+    question: What can the customer do with defective products?
+    gold: ["may reject any defective Product"]
+  - id: contract-10
+    document: contract
+    question: Is there a confidentiality obligation on the parties?
+    answerable: false
+  - id: contract-11
+    document: contract
+    question: How many paid vacation days does each employee get per year?
+    answerable: false

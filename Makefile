@@ -3,7 +3,8 @@ MODULES := tos privacy contract
 
 .PHONY: setup lint format test test-fast data train-cpu router retune evaluate cv smoke example \
 	check joint-smoke train-gpu train-gpu-smoke evaluate-final export-onnx robustness benchmark \
-	package after-gpu after-import screen joint-report llm-compare extension serve
+	package after-gpu after-import screen joint-report llm-compare extension serve \
+	retrieval evaluate-assistant
 
 setup:  ## install Python 3.12 and all dependencies
 	uv sync
@@ -48,6 +49,12 @@ example:  ## analyse the sample documents (one per document type)
 	uv run clauseguard analyze examples/github-terms-of-service.txt --type tos
 	uv run clauseguard analyze examples/github-privacy-statement.txt --type privacy
 	uv run clauseguard analyze examples/cuad-test-contract.txt --type contract
+
+retrieval:  ## retrieval models for Q&A and comparison (MiniLM embedder + cross-encoder, ~180 MB)
+	uv run clauseguard retrieval download
+
+evaluate-assistant:  ## Q&A, comparison, missing protections, latency (uses Claude if CLAUSEGUARD_LLM=anthropic)
+	uv run clauseguard evaluate-assistant
 
 check: lint test smoke train-gpu-smoke joint-smoke  ## everything that must pass before the GPU session
 

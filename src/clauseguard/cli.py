@@ -819,6 +819,15 @@ def retrieval_status() -> None:
         )
 
 
+@app.command("evaluate-assistant")
+def evaluate_assistant() -> None:
+    """Evaluate Q&A, comparison, missing protections and latency on eval/ (see
+    docs/ASSISTANT.md). Uses Claude when CLAUSEGUARD_LLM=anthropic."""
+    from clauseguard.evaluation.assistant import evaluate
+
+    evaluate(log=console.print)
+
+
 def main() -> None:
     """Console entry point: expected failures print one clear line instead of a traceback."""
     try:
