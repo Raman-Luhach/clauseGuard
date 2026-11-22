@@ -206,14 +206,23 @@ def synthetic_contract_units(seed: int = 0) -> pd.DataFrame:
 @pytest.fixture
 def home(tmp_path, monkeypatch):
     """An empty project home: data, artifacts and logs go to a temporary directory."""
+    from clauseguard.assistant import embeddings, index
+
     monkeypatch.setenv("CLAUSEGUARD_HOME", str(tmp_path))
     monkeypatch.delenv("CLAUSEGUARD_LLM", raising=False)
-    pipeline.get_analyzer.cache_clear()
-    pipeline.get_explainer.cache_clear()
-    pipeline.clear_cache()
+    monkeypatch.delenv("CLAUSEGUARD_EMBEDDER", raising=False)
+
+    def reset():
+        pipeline.get_analyzer.cache_clear()
+        pipeline.get_explainer.cache_clear()
+        pipeline.get_answerer.cache_clear()
+        pipeline.clear_cache()
+        embeddings.reset()  # no retrieval models under the temporary home: TF-IDF
+        index.clear_cache()
+
+    reset()
     yield tmp_path
-    pipeline.get_analyzer.cache_clear()
-    pipeline.get_explainer.cache_clear()
+    reset()
 
 
 @pytest.fixture

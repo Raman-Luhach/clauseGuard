@@ -4,7 +4,8 @@ The output mirrors ``artifacts/`` (``runs/<module>/<run_id>/`` plus ``selected.j
 app finds it when ``CLAUSEGUARD_HOME`` points at the folder's parent. Transformer runs must
 have an ONNX export; their PyTorch weights are left out, so the app runs without torch.
 Predictions and error tables are left out too. The document-type router, when trained, is
-copied to ``router/``.
+copied to ``router/``, and the retrieval models (Q&A, comparison), when downloaded, to
+``retrieval/``.
 """
 
 from __future__ import annotations
@@ -68,5 +69,18 @@ def package_models(out: Path, modules: list[str], log: Callable[[str], None] = p
             shutil.rmtree(target)
         shutil.copytree(router_dir(), target)
         log(f"router: {(target / 'model.joblib').stat().st_size / 1e6:.0f} MB")
+        packaged.append(target)
+    from clauseguard.assistant.embeddings import MODELS, installed, model_dir
+
+    for model in MODELS:  # retrieval models for Q&A and comparison (optional)
+        if not installed(model):
+            log(f"{model.name}: not installed (clauseguard retrieval download); skipped")
+            continue
+        target = out / "retrieval" / model.name
+        if target.exists():
+            shutil.rmtree(target)
+        shutil.copytree(model_dir(model), target)
+        size = sum(f.stat().st_size for f in target.rglob("*") if f.is_file()) / 1e6
+        log(f"{model.name}: {model.repo} ({size:.0f} MB)")
         packaged.append(target)
     return packaged

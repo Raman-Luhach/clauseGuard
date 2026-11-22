@@ -12,6 +12,7 @@ import hashlib
 from collections import OrderedDict
 from functools import lru_cache
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from clauseguard.config import available_modules, load_module_config
 from clauseguard.errors import InputError, ModelNotAvailableError
@@ -19,6 +20,9 @@ from clauseguard.explain.llm import Explainer, LLMSettings
 from clauseguard.ingestion.loader import Document, load_file, load_pdf, load_text
 from clauseguard.modules.base import Analyzer
 from clauseguard.schema import AnalysisResult, CombinedResult
+
+if TYPE_CHECKING:
+    from clauseguard.assistant.qa import Answer, QuestionAnswerer
 
 AUTO = "auto"
 
@@ -202,6 +206,33 @@ def analyze_combined(
         )
     results = [analyze(t, text=text, path=path, pdf_bytes=pdf_bytes) for t in chosen]
     return CombinedResult(results=results, detection=results[0].detection if results else None)
+
+
+@lru_cache(maxsize=1)
+def get_answerer() -> QuestionAnswerer:
+    from clauseguard.assistant.qa import QuestionAnswerer
+
+    return QuestionAnswerer(get_explainer().settings)
+
+
+def ask(
+    document_type: str | None,
+    question: str,
+    *,
+    text: str | None = None,
+    path: str | Path | None = None,
+    pdf_bytes: bytes | None = None,
+) -> Answer:
+    """Answer a question about a document from its own clauses, with citations."""
+    from clauseguard.assistant.index import get_index
+
+    question = " ".join((question or "").split())
+    if len(question) < 3:
+        raise InputError("missing_question", "Type a question about the document.")
+    result = analyze(document_type, text=text, path=path, pdf_bytes=pdf_bytes)
+    answer = get_answerer().answer(get_index(result), question)
+    answer.warnings = [*result.warnings, *answer.warnings]
+    return answer
 
 
 def clear_cache() -> None:

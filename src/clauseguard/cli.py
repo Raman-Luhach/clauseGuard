@@ -33,6 +33,10 @@ results_app = typer.Typer(help="Move results from a GPU machine to this one.", n
 app.add_typer(router_app, name="router")
 app.add_typer(results_app, name="results")
 app.add_typer(joint_app, name="joint")
+retrieval_app = typer.Typer(
+    help="Retrieval models for Q&A and comparison (embedder and re-ranker).", no_args_is_help=True
+)
+app.add_typer(retrieval_app, name="retrieval")
 console = Console(stderr=True)
 
 Module = Annotated[str, typer.Argument(help=f"Module: {', '.join(DOCUMENT_TYPES)}")]
@@ -641,6 +645,70 @@ def analyze(
     for single in result.results if combined else [result]:
         _print_result(single)
     console.print(f"[dim]{result.disclaimer}[/]")
+
+
+def _input_error(exc: Exception) -> typer.Exit:
+    if isinstance(exc, InputError):
+        console.print(f"[red]{exc.message}[/] ({exc.code})")
+        return typer.Exit(2)
+    console.print(f"[red]{exc}[/]")
+    return typer.Exit(1)
+
+
+@app.command()
+def ask(
+    file: Annotated[Path, typer.Argument(exists=True, dir_okay=False, help="PDF or text file")],
+    question: Annotated[str, typer.Argument(help="Your question, in quotes")],
+    doc_type: Annotated[
+        str, typer.Option("--type", "-t", help="tos, privacy, contract or auto")
+    ] = "auto",
+    as_json: Annotated[bool, typer.Option("--json", help="Print the JSON answer")] = False,
+) -> None:
+    """Ask a question about a document; the answer cites the clauses it is based on."""
+    from clauseguard.pipeline import ask as run_ask
+
+    try:
+        answer = run_ask(doc_type, question, path=file)
+    except (InputError, ModelNotAvailableError) as exc:
+        raise _input_error(exc) from exc
+    if as_json:
+        typer.echo(json.dumps(answer.model_dump(mode="json"), indent=2))
+        return
+    console.print(f"[bold]{answer.answer}[/]")
+    for c in answer.citations:
+        labels = f" [dim]({', '.join(c.labels)})[/]" if c.labels else ""
+        console.print(f"  [cyan]{c.clause_id}[/]{labels} {c.text}")
+    for warning in answer.warnings:
+        console.print(f"[yellow]note:[/] {warning}")
+    source = "Claude" if answer.source == "llm" else "retrieval only (no LLM configured)"
+    console.print(
+        f"[dim]{source} · {answer.retrieval} · {answer.timings_ms['total']:.0f} ms · "
+        f"{answer.disclaimer}[/]"
+    )
+
+
+@retrieval_app.command("download")
+def retrieval_download(
+    force: Annotated[bool, typer.Option(help="Download again even if present")] = False,
+) -> None:
+    """Download the sentence embedder and the re-ranker (pinned, checksum-verified)."""
+    from clauseguard.assistant.embeddings import download, reset
+
+    for path in download(force=force):
+        console.print(f"[green]ok[/] {path}")
+    reset()
+
+
+@retrieval_app.command("status")
+def retrieval_status() -> None:
+    """Which retrieval models are installed."""
+    from clauseguard.assistant.embeddings import MODELS, installed, model_dir
+
+    for model in MODELS:
+        mark = "[green]installed[/]" if installed(model) else "[yellow]missing[/]"
+        console.print(
+            f"{model.name:9s} {mark}  {model.repo}@{model.revision[:8]}  {model_dir(model)}"
+        )
 
 
 def main() -> None:
