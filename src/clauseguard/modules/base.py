@@ -141,6 +141,32 @@ class Analyzer:
         info = self.taxonomy.labels[label]
         return f"Flagged as {info.name} ({score:.0%} confidence): {info.definition}"
 
+    def classify_texts(self, texts: list[str]) -> list[tuple[list[str], str | None]]:
+        """(shown label ids, primary first; severity) for each text classified on its own,
+        with the same thresholds and severity rules as a full analysis. Used to label single
+        sentences of paragraph-level documents (document comparison)."""
+        if not texts:
+            return []
+        probs, _ = self.predict([self.model_text(t) for t in texts])
+        weights = self.taxonomy.severity_weights
+        out = []
+        for row in probs:
+            flagged = {self.cfg.label_ids[j] for j in np.flatnonzero(row >= self.thresholds)}
+            shown = {}
+            for label in flagged:
+                severity, _ = effective_severity(self.cfg, self.taxonomy, label, flagged)
+                if severity in SHOWN_SEVERITIES:
+                    shown[label] = (severity, float(row[self.cfg.label_ids.index(label)]))
+            if not shown:
+                out.append(([], None))
+                continue
+            primary = max(shown, key=lambda lab: (weights.get(shown[lab][0], 0.0), shown[lab][1]))
+            others = sorted(
+                (lab for lab in shown if lab != primary), key=lambda lab: -shown[lab][1]
+            )
+            out.append(([primary, *others], shown[primary][0]))
+        return out
+
     def _explain_with_llm(self, findings: list[Finding]) -> None:
         """Replace template explanations (and, for high-severity findings, suggestions) with
         LLM ones where the LLM gives a valid answer."""

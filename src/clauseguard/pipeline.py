@@ -22,6 +22,7 @@ from clauseguard.modules.base import Analyzer
 from clauseguard.schema import AnalysisResult, CombinedResult
 
 if TYPE_CHECKING:
+    from clauseguard.assistant.compare import Comparison
     from clauseguard.assistant.qa import Answer, QuestionAnswerer
 
 AUTO = "auto"
@@ -233,6 +234,32 @@ def ask(
     answer = get_answerer().answer(get_index(result), question)
     answer.warnings = [*result.warnings, *answer.warnings]
     return answer
+
+
+def compare(
+    document_type: str | None,
+    *,
+    old_text: str | None = None,
+    old_path: str | Path | None = None,
+    old_pdf: bytes | None = None,
+    new_text: str | None = None,
+    new_path: str | Path | None = None,
+    new_pdf: bytes | None = None,
+) -> Comparison:
+    """Compare two documents (or versions) of the same type: clauses added, removed and
+    changed, and whether the changes add risk. With ``auto``, the router chooses the type
+    from the first document and the second is analysed as the same type."""
+    from clauseguard.assistant.compare import compare as compare_results
+
+    old = analyze(document_type, text=old_text, path=old_path, pdf_bytes=old_pdf)
+    new = analyze(old.document_type, text=new_text, path=new_path, pdf_bytes=new_pdf)
+    analyzer = get_analyzer(new.document_type)
+    if analyzer.meta["run_id"] != new.model.run_id:  # a specific run was requested
+        analyzer = None
+    comparison = compare_results(old, new, analyzer.classify_texts if analyzer else None)
+    for label, result in (("first", old), ("second", new)):
+        comparison.warnings += [f"In the {label} document: {w}" for w in result.warnings]
+    return comparison
 
 
 def clear_cache() -> None:

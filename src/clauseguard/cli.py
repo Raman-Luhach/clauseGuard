@@ -687,6 +687,64 @@ def ask(
     )
 
 
+@app.command()
+def compare(
+    old: Annotated[
+        Path, typer.Argument(exists=True, dir_okay=False, help="Old version / document A")
+    ],
+    new: Annotated[
+        Path, typer.Argument(exists=True, dir_okay=False, help="New version / document B")
+    ],
+    doc_type: Annotated[
+        str, typer.Option("--type", "-t", help="tos, privacy, contract or auto")
+    ] = "auto",
+    show_all: Annotated[
+        bool, typer.Option("--all", help="Also list changes that do not affect risk")
+    ] = False,
+    as_json: Annotated[bool, typer.Option("--json", help="Print the JSON comparison")] = False,
+) -> None:
+    """Compare two documents (or two versions): clauses added, removed and changed."""
+    from clauseguard.pipeline import compare as run_compare
+
+    try:
+        result = run_compare(doc_type, old_path=old, new_path=new)
+    except (InputError, ModelNotAvailableError) as exc:
+        raise _input_error(exc) from exc
+    if as_json:
+        typer.echo(json.dumps(result.model_dump(mode="json"), indent=2))
+        return
+    console.print(
+        f"[bold]Verdict: {result.verdict}[/] ({result.document_type_name}; "
+        + ", ".join(f"{v} {k}" for k, v in result.counts.items())
+        + ")"
+    )
+    for line in result.summary:
+        console.print(f"  • {line}")
+    style = {"worse": "red", "better": "green", "mixed": "yellow", "neutral": "dim"}
+    for change in result.changes:
+        if not show_all and change.effect == "neutral" and not change.risk_relevant:
+            continue
+        ids = " → ".join(
+            x
+            for x in (
+                change.old and f"A:{change.old.clause_id}",
+                change.new and f"B:{change.new.clause_id}",
+            )
+            if x
+        )
+        console.print(
+            f"[{style[change.effect]}]{change.kind:8s} {change.effect:8s}[/] "
+            f"{ids}  {change.summary}"
+        )
+        if change.old is not None:
+            console.print(f"    [dim]A:[/] {change.old.text}")
+        if change.new is not None:
+            console.print(f"    [dim]B:[/] {change.new.text}")
+    for warning in result.warnings:
+        console.print(f"[yellow]note:[/] {warning}")
+    console.print(f"[dim]{result.disclaimer}[/]")
+
+
 @retrieval_app.command("download")
 def retrieval_download(
     force: Annotated[bool, typer.Option(help="Download again even if present")] = False,
