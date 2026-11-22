@@ -1,0 +1,95 @@
+# Action suggestions for high-severity clauses: questions to ask the other party and points to
+# consider before agreeing. Used as written when no LLM is configured, and whenever the LLM's
+# suggestions fail validation. Neutral wording; no legal advice.
+# Labels not listed here fall back to `default`.
+
+default:
+  questions:
+    - Can you explain in plain words what this clause means for me?
+    - Is this clause negotiable, or can it be limited?
+  points:
+    - Ask for any explanation in writing, so you can rely on it later.
+
+labels:
+  tos:limitation_of_liability:
+    questions:
+      - What can I claim if the service loses my data or stops working?
+      - Is there any situation in which you accept full responsibility?
+    points:
+      - Keep your own backups of anything important you store with the service.
+      - Check whether local consumer law gives you rights that the terms cannot remove.
+
+  tos:unilateral_termination:
+    questions:
+      - Will you warn me and give me a reason before you suspend or close my account?
+      - Can I download my data if my account is closed?
+    points:
+      - Avoid relying on this service as the only copy of important files or contacts.
+      - Look for an appeal or support process for account decisions.
+
+  tos:arbitration:
+    questions:
+      - Can I opt out of arbitration, and by when?
+      - Who pays the arbitration fees, and can I still use a small claims court?
+    points:
+      - Check the deadline for opting out; it is usually short and starts when you sign up.
+      - Arbitration usually means giving up class actions and a public court hearing.
+
+  privacy:third_party_sharing:
+    questions:
+      - Which companies receive my data, and for what purpose?
+      - Can I opt out of sharing for advertising or marketing?
+    points:
+      - Review your privacy and advertising settings after you sign up.
+      - Check whether your location gives you a legal right to refuse the sharing.
+
+  contract:uncapped_liability:
+    questions:
+      - Can we agree a cap on liability, for example the fees paid under the contract?
+      - Which obligations does the unlimited liability apply to?
+    points:
+      - Check whether your insurance would cover a claim of this size.
+      - Unlimited liability is usually limited to specific breaches; make sure it is narrow.
+
+  contract:covenant_not_to_sue:
+    questions:
+      - Which claims or rights am I giving up by agreeing not to sue?
+      - Does the restriction continue after the contract ends?
+    points:
+      - Make sure you can still enforce the contract itself if the other party breaches it.
+
+  contract:non_compete:
+    questions:
+      - Can the restricted activities, area and period be narrowed?
+      - Does the restriction still apply if the other party ends the contract early?
+    points:
+      - Check how the restriction would affect your other clients or future work.
+      - Restrictions that are too broad may not be enforceable in every place; ask a professional.
+
+  contract:exclusivity:
+    questions:
+      - Is the exclusivity limited to certain products, regions or a period of time?
+      - What happens if the other party does not meet its own targets?
+    points:
+      - Consider whether you can afford to give up other partners for the whole term.
+
+  contract:minimum_commitment:
+    questions:
+      - What happens if I do not reach the minimum, and can it be reduced in a bad year?
+      - Can the minimum be reviewed after the first period?
+    points:
+      - Compare the minimum with realistic demand, not best-case forecasts.
+
+  contract:liquidated_damages:
+    questions:
+      - How was the fixed amount calculated, and can it be reduced?
+      - Does the amount fall over time, for example as the term runs out?
+    points:
+      - Work out the total you would owe if you had to end the contract early.
+
+  contract:ip_ownership_assignment:
+    questions:
+      - Which work does the assignment cover, and do I keep rights in my existing material?
+      - Can I keep a licence to reuse what I create?
+    points:
+      - List your pre-existing tools or material so they stay yours.

@@ -7,7 +7,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from clauseguard.explain.llm import Clause, Explainer, LLMSettings, acceptable, request_params
+from clauseguard.explain.llm import (
+    Clause,
+    Explainer,
+    Explanation,
+    LLMSettings,
+    acceptable,
+    request_params,
+    validate,
+)
 from clauseguard.pipeline import analyze, get_analyzer, get_explainer
 from tests.test_pipeline import TOS_TEXT
 
@@ -38,15 +46,27 @@ def _clauses(params) -> list[dict]:
     return json.loads(params["messages"][0]["content"].split("\n", 1)[1])
 
 
+LETTERS = "abcdefghijklmnopqrstuvwxyz"
+
+
 def explain_all(params):
-    """A valid answer for every clause; ids become letters so no number is invented."""
-    letters = "abcdefghijklmnopqrstuvwxyz"
-    return {
-        "explanations": [
-            {"id": c["id"], "explanation": f"In plain words: clause {letters[c['id'] % 26]}."}
-            for c in _clauses(params)
-        ]
-    }
+    """A valid answer for every clause; ids become letters so no number is invented.
+    Suggestions only where they were asked for."""
+    out = []
+    for c in _clauses(params):
+        letter = LETTERS[c["id"] % 26]
+        out.append(
+            {
+                "id": c["id"],
+                "says": f"The clause {letter} says something.",
+                "means": f"In plain words: clause {letter}.",
+                "questions": ["What does this mean for me?", "Can it be changed?"]
+                if c["suggest"]
+                else [],
+                "points": ["Read the clause carefully first."] if c["suggest"] else [],
+            }
+        )
+    return {"explanations": out}
 
 
 def test_request_uses_schema_effort_and_fallback():
@@ -71,16 +91,38 @@ def test_acceptable():
 def test_explainer_caches_and_validates():
     def reply(params):
         out = explain_all(params)
-        out["explanations"][-1]["explanation"] = "Costs 999 dollars."  # fails validation
+        out["explanations"][-1]["means"] = "Costs 999 dollars."  # fails validation
         return out
 
     client = FakeClient(reply)
     explainer = Explainer(ON, client)
     clauses = [Clause(f"Clause number {i} text here.", "Cat", "def") for i in range(3)]
     first = explainer.explain(clauses)
-    assert first[:2] == ["In plain words: clause a.", "In plain words: clause b."]
+    assert [e.means for e in first[:2]] == [
+        "In plain words: clause a.",
+        "In plain words: clause b.",
+    ]
+    assert first[0].says == "The clause a says something." and not first[0].has_suggestions
     assert first[2] is None  # invented number -> template
     assert explainer.explain(clauses[:2]) == first[:2] and len(client.calls) == 1  # cached
+
+
+def test_validate_parts_and_suggestions():
+    clause = Clause("We may end your account within 30 days.", "Termination", "def", suggest=True)
+    good = {
+        "says": "The company can close your account within 30 days.",
+        "means": "You could lose access with little warning.",
+        "questions": ["Will you tell me before closing my account?"],
+        "points": ["Keep a copy of your data elsewhere."],
+    }
+    result = validate(good, clause)
+    assert isinstance(result, Explanation) and result.has_suggestions
+    assert validate({**good, "says": "Closed in 60 days."}, clause) is None  # invented number
+    assert validate({**good, "means": "No."}, clause) is None  # too short
+    bad_suggestions = validate({**good, "questions": ["Is the fee 500 dollars?"]}, clause)
+    assert bad_suggestions is not None and not bad_suggestions.has_suggestions  # template used
+    not_asked = validate(good, Clause(clause.text, "Termination", "def", suggest=False))
+    assert not_asked.questions == () and not_asked.points == ()
 
 
 @pytest.mark.parametrize(
@@ -106,9 +148,38 @@ def test_analysis_uses_llm_explanations(trained_tos, monkeypatch):
     result = analyze("tos", text=TOS_TEXT)
     assert result.findings and all(f.explanation_source == "llm" for f in result.findings)
     assert all(f.explanation.startswith("In plain words") for f in result.findings)
+    for finding in result.findings:
+        parts = finding.explanation_parts
+        assert parts.says.startswith("The clause") and parts.why.startswith("Flagged as")
+        if finding.severity == "high":
+            assert finding.suggestions.source == "llm"
+            assert finding.suggestions.questions == [
+                "What does this mean for me?",
+                "Can it be changed?",
+            ]
+        else:
+            assert finding.suggestions is None
     sent = _clauses(client.calls[0])
     assert {c["clause"] for c in sent} == {f.text for f in result.findings}  # only flagged clauses
+    assert {c["clause"] for c in sent if c["suggest"]} == {
+        f.text for f in result.findings if f.severity == "high"
+    }
     assert "ACME TERMS OF SERVICE" not in json.dumps(sent)
+
+
+def test_template_parts_and_suggestions_without_llm(trained_tos):
+    result = analyze("tos", text=TOS_TEXT)
+    high = [f for f in result.findings if f.severity == "high"]
+    assert high, "the synthetic ToS has high-severity clauses"
+    for finding in result.findings:
+        assert finding.explanation_parts.says is None  # no paraphrase without an LLM
+        assert finding.explanation_parts.means == finding.explanation
+        assert finding.labels[0].name in finding.explanation_parts.why
+    for finding in high:
+        assert finding.suggestions.source == "template"
+        assert finding.suggestions.questions and finding.suggestions.points
+    arbitration = next(f for f in high if f.labels[0].label == "tos:arbitration")
+    assert "opt out of arbitration" in arbitration.suggestions.questions[0]
 
 
 def test_llm_compare_with_fake_client(trained_tos):

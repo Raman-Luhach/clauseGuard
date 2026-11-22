@@ -21,6 +21,24 @@ class LabelScore(BaseModel):
     severity: Severity  # after modifiers, e.g. sharing for advertising -> high
 
 
+class ExplanationParts(BaseModel):
+    """The explanation in three parts: what the clause says, what it means for the reader,
+    and why the classifier flagged it."""
+
+    says: str | None = None  # LLM only; the template explanation has no paraphrase
+    means: str
+    why: str
+
+
+class Suggestions(BaseModel):
+    """For high-severity clauses: questions to ask the other party and points to consider
+    before agreeing. Not legal advice."""
+
+    questions: list[str]
+    points: list[str]
+    source: Literal["template", "llm"] = "template"
+
+
 class Finding(BaseModel):
     module: DocumentType
     unit_type: Literal["sentence", "paragraph"]
@@ -36,6 +54,8 @@ class Finding(BaseModel):
     severity: Severity
     explanation: str
     explanation_source: Literal["template", "llm"] = "template"
+    explanation_parts: ExplanationParts | None = None
+    suggestions: Suggestions | None = None  # high-severity findings only
     _notes: list[str] = PrivateAttr(default_factory=list)  # modifier notes, kept for the LLM
 
 

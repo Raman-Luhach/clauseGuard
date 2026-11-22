@@ -19,6 +19,7 @@ from clauseguard.assistant.protections import CheckUnit, check_protections
 from clauseguard.assistant.units import MIN_WORDS as CHECK_MIN_WORDS
 from clauseguard.config import load_module_config, load_taxonomy
 from clauseguard.explain.llm import Clause, Explainer
+from clauseguard.explain.suggestions import template_suggestions
 from clauseguard.explain.templates import compose_explanation, template_explanation
 from clauseguard.ingestion.loader import Document
 from clauseguard.ingestion.normalize import unfair_tos_style
@@ -27,7 +28,14 @@ from clauseguard.models.base import load_model, serving_model_dir
 from clauseguard.models.runs import read_json, resolve_run
 from clauseguard.models.screening import load_screen, screen_scores
 from clauseguard.monitoring import BORDERLINE_MARGIN
-from clauseguard.schema import AnalysisResult, Finding, LabelScore, ModelInfo
+from clauseguard.schema import (
+    AnalysisResult,
+    ExplanationParts,
+    Finding,
+    LabelScore,
+    ModelInfo,
+    Suggestions,
+)
 from clauseguard.scoring.risk_score import raw_risk, risk_band, score_from_raw
 from clauseguard.scoring.rules import effective_severity, statements
 
@@ -118,12 +126,24 @@ class Analyzer:
             risk_group_name=self.taxonomy.risk_groups[info.risk_group].name,
             severity=shown[primary][0],
             explanation=template_explanation(ordered, notes=shown[primary][1]),
+            explanation_parts=ExplanationParts(
+                means=template_explanation(ordered, notes=shown[primary][1]),
+                why=self._why(primary, shown[primary][2]),
+            ),
         )
+        if finding.severity == "high":
+            questions, points = template_suggestions(primary)
+            finding.suggestions = Suggestions(questions=questions, points=points)
         finding._notes = shown[primary][1]
         return finding
 
+    def _why(self, label: str, score: float) -> str:
+        info = self.taxonomy.labels[label]
+        return f"Flagged as {info.name} ({score:.0%} confidence): {info.definition}"
+
     def _explain_with_llm(self, findings: list[Finding]) -> None:
-        """Replace template explanations with LLM ones where the LLM gives a valid answer."""
+        """Replace template explanations (and, for high-severity findings, suggestions) with
+        LLM ones where the LLM gives a valid answer."""
         if self.explainer is None or not self.explainer.enabled or not findings:
             return
         weights = self.taxonomy.severity_weights
@@ -133,14 +153,30 @@ class Analyzer:
         clauses = []
         for i in order:
             info = self.taxonomy.labels[findings[i].labels[0].label]
-            clauses.append(Clause(findings[i].text, info.name, info.definition))
-        for i, text in zip(order, self.explainer.explain(clauses), strict=True):
-            if text:
-                finding = findings[i]
-                finding.explanation = compose_explanation(
-                    text, [lab.label for lab in finding.labels], finding._notes
+            clauses.append(
+                Clause(
+                    findings[i].text,
+                    info.name,
+                    info.definition,
+                    suggest=findings[i].severity == "high",
                 )
-                finding.explanation_source = "llm"
+            )
+        for i, result in zip(order, self.explainer.explain(clauses), strict=True):
+            if result is None:
+                continue
+            finding = findings[i]
+            labels = [lab.label for lab in finding.labels]
+            finding.explanation = compose_explanation(result.means, labels, finding._notes)
+            finding.explanation_source = "llm"
+            finding.explanation_parts = ExplanationParts(
+                says=result.says,
+                means=compose_explanation(result.means, labels, finding._notes),
+                why=self._why(labels[0], finding.labels[0].score),
+            )
+            if finding.severity == "high" and result.has_suggestions:
+                finding.suggestions = Suggestions(
+                    questions=list(result.questions), points=list(result.points), source="llm"
+                )
 
     def _merge_adjacent(self, findings: list[Finding], doc: Document) -> list[Finding]:
         """Join consecutive units flagged with the same primary label into one finding."""
