@@ -583,6 +583,14 @@ def _print_result(result) -> None:
         names = ", ".join(f"{label.name} ({label.score:.2f})" for label in f.labels)
         table.add_row(f"[{style}]{f.severity}[/]", names, str(f.page or "–"), f.text, f.explanation)
     Console().print(table)
+    missing = [c for c in result.protection_check if c.status == "missing"]
+    present = [c for c in result.protection_check if c.status == "present"]
+    if result.protection_check:
+        console.print(f"[bold]Protection check:[/] {len(present)} found, {len(missing)} missing")
+        for check in missing:
+            console.print(f"  [red]missing[/] {check.name}: {check.why}")
+        for check in present:
+            console.print(f"  [green]found[/]   {check.name} ({check.evidence.clause_id})")
     for warning in result.warnings:
         console.print(f"[yellow]note:[/] {warning}")
 

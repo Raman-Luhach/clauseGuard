@@ -39,6 +39,26 @@ class Finding(BaseModel):
     _notes: list[str] = PrivateAttr(default_factory=list)  # modifier notes, kept for the LLM
 
 
+class ProtectionEvidence(BaseModel):
+    clause_id: str  # "C12": unit 11 of the document (see assistant/units.py)
+    text: str
+    char_start: int
+    char_end: int
+    page: int | None = None
+    source: Literal["classifier", "rule"]  # a classifier label, or a checklist pattern
+
+
+class ProtectionCheck(BaseModel):
+    """One item of the missing-protection checklist (configs/protections.yaml)."""
+
+    id: str
+    name: str
+    importance: Literal["high", "medium"]
+    status: Literal["present", "missing", "not_applicable"]
+    why: str  # what the reader risks when it is missing
+    evidence: ProtectionEvidence | None = None  # the clause that provides it, when present
+
+
 class ModelInfo(BaseModel):
     run_id: str
     model: str
@@ -58,6 +78,8 @@ class AnalysisResult(BaseModel):
     findings: list[Finding]
     protections_found: list[str] = Field(default_factory=list)
     protections_missing: list[str] = Field(default_factory=list)
+    # The missing-protection checklist (every document type): present / missing / n.a.
+    protection_check: list[ProtectionCheck] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
     timings_ms: dict[str, float] = Field(default_factory=dict)
     # For monitoring: units classified, flags per label (before merging), borderline flags

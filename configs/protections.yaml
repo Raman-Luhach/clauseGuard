@@ -1,0 +1,235 @@
+# Missing-protection checklist: protections a reader would expect a document of each type to
+# contain. ClauseGuard reports each one as present (with the clause that provides it), missing,
+# or not applicable.
+#
+# An item is present when some unit (sentence, or paragraph for privacy policies):
+#   - carries one of `labels` (classifier output) and, when `label_patterns` is set, also
+#     matches one of them (e.g. a policy-change paragraph that promises notice), or
+#   - matches one of `patterns`,
+# and matches none of `negative_patterns` (a unit that says "no refunds" is not a refund
+# promise). Patterns are case-insensitive Python regular expressions.
+# `applies_if_labels` / `applies_if_patterns`: check the item only when the document contains
+# the thing it protects against (e.g. an arbitration opt-out only matters when there is
+# arbitration); otherwise it is "not applicable".
+# `importance`: high or medium; high ones missing are listed first.
+#
+# This is a rule-based check on top of the classifiers. It looks for the presence of a
+# protection; it does not judge whether the protection is adequate.
+
+tos:
+  - id: notice_of_changes
+    name: Notice before the terms change
+    importance: high
+    why: Without it, the company can change the terms and you may only find out later.
+    patterns:
+      - '\b(notify|notice|inform|email|tell)\w*\b[^.]{0,120}\b(chang|modif|amend|updat|revis)\w*'
+      - '\b(chang|modif|amend|updat|revis)\w*\b[^.]{0,120}\b(notify|notice of|notice to|inform you|email you|let you know)'
+    negative_patterns:
+      - '\bwithout (prior |advance |any )?(notice|notif)'
+      - '\bno (obligation|duty) to (notify|inform)'
+
+  - id: notice_before_termination
+    name: Notice or a reason before your account is closed
+    importance: high
+    why: Without it, the company can close your account suddenly and without explanation.
+    patterns:
+      - '\b(notice|notify|notif\w*|warning|reason)\b[^.]{0,120}\b(terminat|suspen|clos|disabl|delet)\w*[^.]{0,40}\b(account|access|service)'
+      - '\b(terminat|suspen|clos|disabl)\w*[^.]{0,60}\b(account|access|service)\b[^.]{0,120}\b(prior notice|advance notice|notify you|notice to you|with notice|days.? notice)'
+    negative_patterns:
+      - '\bwithout (prior |advance |any )?(notice|notif|warning|reason)'
+
+  - id: right_to_cancel
+    name: You can cancel or close your account
+    importance: high
+    why: Without a clear way out, it can be hard to stop the service or the payments.
+    patterns:
+      - '\byou (may|can|are free to|have the right to)\b[^.]{0,60}\b(cancel|terminat|close|delete|end)\w*\b[^.]{0,60}\b(account|subscription|service|agreement|membership|plan)'
+      - '\b(cancel|close|delete) your (account|subscription|membership|plan)\b'
+    negative_patterns:
+      - '\byou (may|can) not\b'
+      - '\b(cannot|can.t) (cancel|terminat|close)'
+
+  - id: refunds
+    name: Refunds
+    importance: medium
+    why: Without a refund rule, you may not get money back for unused time or a faulty service.
+    patterns:
+      - '\b(refund|money back|pro.?rat\w*|reimburs)\w*'
+    negative_patterns:
+      - '\b(no|not|never|non)[- ](be )?(refund|pro.?rat|reimburs)\w*'
+      - '\bnon-?refundable\b'
+      - '\bwill not (be )?(refund|pro.?rat|reimburs)\w*'
+
+  - id: data_export
+    name: You can take your content or data with you
+    importance: medium
+    why: Without it, you may lose your files, posts or data when the account ends.
+    patterns:
+      - '\b(export|download|retrieve|copy|take)\b[^.]{0,60}\b(your|a copy of)\b[^.]{0,40}\b(content|data|information|files|repositor\w*)'
+    negative_patterns:
+      - '\b(may not|must not|cannot|do not|don.t)\b[^.]{0,30}\b(export|download|retrieve|copy)'
+      - '\bexport (control|law|regulation)s?\b'
+
+  - id: arbitration_opt_out
+    name: A way to opt out of arbitration
+    importance: high
+    why: Without an opt-out, you give up going to court or joining a class action.
+    applies_if_labels: ["tos:arbitration"]
+    applies_if_patterns: ['\barbitrat\w*']
+    patterns:
+      - '\bopt.?out\b[^.]{0,100}\barbitrat\w*'
+      - '\barbitrat\w*\b[^.]{0,150}\bopt.?out\b'
+      - '\b(small claims)\b'
+
+privacy:
+  - id: access_to_data
+    name: You can see the data held about you
+    importance: high
+    why: Without it, you cannot check what the company knows about you.
+    labels: ["privacy:user_access"]
+    patterns:
+      - '\b(access|obtain a copy of|request a copy of|review|know)\b[^.]{0,60}\b(your|the)\b[^.]{0,30}\b(personal )?(data|information)\b'
+
+  - id: data_deletion
+    name: You can have your data deleted
+    importance: high
+    why: Without it, your data may be kept even after you stop using the service.
+    patterns:
+      - '\b(delet|eras|remov)\w*\b[^.]{0,60}\b(your|the)\b[^.]{0,30}\b(personal )?(data|information|account)\b'
+      - '\b(right to (be forgotten|erasure|deletion))\b'
+      - '\b(request|ask)\w*\b[^.]{0,40}\b(deletion|erasure)\b'
+    negative_patterns:
+      - '\b(cannot|can.t|unable to|not able to) (be )?(delet|eras|remov)\w*'
+
+  - id: opt_out_choices
+    name: You can opt out of uses of your data
+    importance: high
+    why: Without choices, you cannot limit marketing, tracking or sharing.
+    labels: ["privacy:user_choice"]
+    patterns:
+      - '\bopt.?out\b'
+      - '\bunsubscribe\b'
+
+  - id: data_security
+    name: Your data is protected
+    importance: medium
+    why: Without a security commitment, there is no promise that your data is safeguarded.
+    labels: ["privacy:data_security"]
+    patterns:
+      - '\b(encrypt\w*|safeguards?|security measures)\b'
+
+  - id: retention_period
+    name: How long your data is kept
+    importance: medium
+    why: Without a retention rule, your data may be kept indefinitely.
+    labels: ["privacy:data_retention"]
+    patterns:
+      - '\b(retain|keep|store)\w*\b[^.]{0,80}\b(as long as|for (a period|up to|no longer)|until|days|months|years)\b'
+
+  - id: notice_of_policy_changes
+    name: You are told when the policy changes
+    importance: medium
+    why: Without notice, the policy can change and you may not notice.
+    labels: ["privacy:policy_change"]
+    label_patterns:
+      - '\b(notify|notice|inform|email|let you know|tell you|alert)\w*'
+    patterns:
+      - '\b(notify|inform|email)\w* you\b[^.]{0,100}\b(chang|updat|modif|revis)\w*'
+    negative_patterns:
+      - '\bwithout (prior |advance |any )?(notice|notif)'
+
+  - id: privacy_contact
+    name: A contact for privacy questions
+    importance: medium
+    why: Without a contact, it is hard to exercise your rights or complain.
+    patterns:
+      - '\b(privacy|data protection) (officer|team|office|inquir\w*|questions?|contact)\b'
+      - '\b(dpo|data protection officer)\b'
+      - '\bcontact us\b[^.]{0,80}\b(privacy|personal (data|information))\b'
+      - '\b(privacy|personal (data|information))\b[^.]{0,80}\bcontact us\b'
+      - '[\w.+-]+@[\w-]+\.[\w.]+'
+
+  - id: sale_of_data
+    name: A statement on selling your data
+    importance: medium
+    why: Without it, you cannot tell whether your data is sold.
+    patterns:
+      - '\b(do not|does not|don.t|never|will not|won.t)\b[^.]{0,30}\b(sell|rent|trade)\b'
+      - '\bopt.?out of (the )?(sale|selling)\b'
+      - '\b(do not sell|don.t sell)\b'
+
+contract:
+  - id: liability_cap
+    name: A cap on liability
+    importance: high
+    why: Without a cap, a party can owe unlimited damages.
+    labels: ["contract:cap_on_liability"]
+    patterns:
+      - '\b(liability|liable)\b[^.]{0,150}\b(shall not exceed|will not exceed|not to exceed|limited to|in no event exceed|maximum (aggregate )?liability)\b'
+      - '\b(in no event|under no circumstances)\b[^.]{0,120}\b(liable|liability)\b[^.]{0,120}\b(indirect|incidental|consequential|special|punitive)\b'
+
+  - id: termination_right
+    name: A right to end the contract
+    importance: high
+    why: Without a termination right, you may be locked in even if the deal stops working.
+    labels: ["contract:termination_for_convenience"]
+    patterns:
+      - '\b(either party|each party|any party|a party|the parties|licensee|licensor|customer|company|distributor|supplier|you)\b[^.]{0,60}\bmay terminate\b'
+      - '\bterminat\w* (this|the) agreement\b[^.]{0,120}\b(upon|with|by giving|on)\b[^.]{0,40}\b(notice|days)\b'
+      - '\b(right to|entitled to|may)\b[^.]{0,40}\bterminat\w*'
+      - '\bnotice\b[^.]{0,80}\b(intention|intent)\w* to (terminat|end)\w*'
+
+  - id: renewal_notice
+    name: A notice period to stop automatic renewal
+    importance: high
+    why: Without one, an automatic renewal can lock you into another term.
+    applies_if_labels: ["contract:renewal_term"]
+    applies_if_patterns: ['\b(automatic\w*|auto)[- ]?renew\w*', '\brenew\w* automatically\b', '\bsuccessive\b[^.]{0,40}\b(term|period)s?\b']
+    labels: ["contract:notice_period_to_terminate_renewal"]
+    patterns:
+      - '\b(unless|provided that)\b[^.]{0,60}\b(notice|notif\w*)\b[^.]{0,80}\b(not to renew|non-?renewal|of (its|their) intent\w*|to terminate)\b'
+      - '\b(non-?renewal)\b'
+      - '\bnotice\b[^.]{0,80}\b(intention|intent)\w* (to|not to) (terminat|end|renew)\w*'
+
+  - id: cure_period
+    name: Time to fix a breach before termination
+    importance: medium
+    why: Without a cure period, one mistake can end the contract immediately.
+    patterns:
+      - '\b(cure|rectif\w*|remedy|remedied|cured)\b[^.]{0,80}\b(within|days|period)\b'
+      - '\b(within|days|period)\b[^.]{0,80}\b(cure|rectif\w*|remedy|remedied|cured)\b'
+      - '\b(cure|rectification) period\b'
+
+  - id: dispute_resolution
+    name: How disputes are resolved
+    importance: medium
+    why: Without a dispute process, a disagreement can go straight to costly litigation.
+    patterns:
+      - '\b(arbitrat\w*|mediat\w*|dispute resolution|amicabl\w*|good faith negotiat\w*)\b'
+      - '\b(dispute|controversy|claim)s?\b[^.]{0,80}\b(resolved|settled|submitted|referred)\b'
+
+  - id: governing_law
+    name: Which law governs the contract
+    importance: medium
+    why: Without it, it is unclear which country's or state's law applies.
+    labels: ["contract:governing_law"]
+    patterns:
+      - '\b(governed by|construed in accordance with|interpreted (in accordance with|under))\b[^.]{0,40}\blaws?\b'
+
+  - id: confidentiality
+    name: Confidentiality
+    importance: medium
+    why: Without it, the other party may share your business information.
+    patterns:
+      - '\bconfidential\w*\b'
+    negative_patterns:
+      - '\bnot (be )?(considered |deemed )?confidential\b'
+
+  - id: written_amendments
+    name: Changes only in writing, agreed by both parties
+    importance: medium
+    why: Without it, one party may claim the terms were changed informally.
+    patterns:
+      - '\b(amend\w*|modif\w*|waive\w*|chang\w*)\b[^.]{0,120}\b(in writing|written (instrument|agreement|consent))\b[^.]{0,80}\b(signed|executed|both parties|each party|the parties)\b'
+      - '\b(in writing|written)\b[^.]{0,60}\b(signed|executed) by (both|each of the|all|the) part\w*'
+      - '\bno (amendment|modification|waiver)\b[^.]{0,120}\b(unless|except)\b[^.]{0,40}\bwriting\b'

@@ -15,6 +15,8 @@ from pathlib import Path
 
 import numpy as np
 
+from clauseguard.assistant.protections import CheckUnit, check_protections
+from clauseguard.assistant.units import MIN_WORDS as CHECK_MIN_WORDS
 from clauseguard.config import load_module_config, load_taxonomy
 from clauseguard.explain.llm import Clause, Explainer
 from clauseguard.explain.templates import compose_explanation, template_explanation
@@ -185,9 +187,11 @@ class Analyzer:
         findings = []
         flag_counts: Counter[str] = Counter()
         borderline = 0
+        unit_flags: dict[int, set[str]] = {}
         for (i, span), row in zip(units, probs, strict=True):
             hits = np.flatnonzero(row >= self.thresholds)
             flagged = {label_ids[j] for j in hits}
+            unit_flags[i] = flagged
             flag_counts.update(flagged)
             borderline += int((row[hits] < self.thresholds[hits] + BORDERLINE_MARGIN).sum())
             present |= flagged
@@ -198,8 +202,15 @@ class Analyzer:
             findings = self._merge_adjacent(findings, doc)
         self._explain_with_llm(findings)
         explained = time.perf_counter()
-
         found, missing, extra_risk = statements(self.cfg, self.taxonomy, present)
+        protection_check = check_protections(
+            self.cfg.module,
+            [
+                CheckUnit(i, s.text, s.start, s.end, unit_flags.get(i, set()), doc.page_of(s.start))
+                for i, s in enumerate(spans)
+                if len(s.text.split()) >= CHECK_MIN_WORDS
+            ],
+        )
         items = [(lab.label, lab.severity, lab.score) for f in findings for lab in f.labels]
         score = score_from_raw(raw_risk(items, extra=extra_risk), self.risk_k)
         warnings = list(doc.warnings)
@@ -225,6 +236,7 @@ class Analyzer:
             findings=findings,
             protections_found=found,
             protections_missing=missing,
+            protection_check=protection_check,
             warnings=warnings,
             timings_ms={
                 "segmentation": round(1000 * (segmented - started), 1),
