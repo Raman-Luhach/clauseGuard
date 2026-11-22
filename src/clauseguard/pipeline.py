@@ -22,6 +22,7 @@ from clauseguard.modules.base import Analyzer
 from clauseguard.schema import AnalysisResult, CombinedResult
 
 if TYPE_CHECKING:
+    from clauseguard.assistant.agent import AgentResult
     from clauseguard.assistant.compare import Comparison
     from clauseguard.assistant.qa import Answer, QuestionAnswerer
 
@@ -260,6 +261,23 @@ def compare(
     for label, result in (("first", old), ("second", new)):
         comparison.warnings += [f"In the {label} document: {w}" for w in result.warnings]
     return comparison
+
+
+def run_agent(
+    message: str,
+    *,
+    documents: dict[str, str],
+    document_type: str | None = None,
+    pdfs: dict[str, bytes] | None = None,
+) -> AgentResult:
+    """The agent: plans which tools to call (analyse, retrieve, check protections, compare,
+    explain) for a request about one or two documents. ``documents`` maps "A" (and "B") to
+    text; ``pdfs`` the same ids to PDF bytes."""
+    from clauseguard.assistant.agent import Agent
+
+    return Agent(get_explainer().settings).run(
+        message, documents=documents, pdfs=pdfs or {}, document_type=document_type
+    )
 
 
 def clear_cache() -> None:

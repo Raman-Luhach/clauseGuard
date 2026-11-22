@@ -745,6 +745,56 @@ def compare(
     console.print(f"[dim]{result.disclaimer}[/]")
 
 
+@app.command()
+def agent(
+    message: Annotated[str, typer.Argument(help="What you want to know, in quotes")],
+    files: Annotated[
+        list[Path],
+        typer.Argument(exists=True, dir_okay=False, help="One or two documents (A, then B)"),
+    ],
+    doc_type: Annotated[
+        str, typer.Option("--type", "-t", help="tos, privacy, contract or auto")
+    ] = "auto",
+    as_json: Annotated[bool, typer.Option("--json", help="Print the JSON result")] = False,
+) -> None:
+    """Let the agent plan the analysis of one or two documents for a request."""
+    from clauseguard.pipeline import run_agent
+
+    if not 1 <= len(files) <= 2:
+        console.print("[red]Give one or two documents.[/]")
+        raise typer.Exit(2)
+    documents, pdfs = {}, {}
+    for doc, path in zip("AB", files, strict=False):
+        if path.suffix.lower() == ".pdf":
+            pdfs[doc] = path.read_bytes()
+        else:
+            documents[doc] = path.read_text(encoding="utf-8", errors="replace")
+    try:
+        run = run_agent(
+            message,
+            documents=documents,
+            pdfs=pdfs,
+            document_type=None if doc_type == "auto" else doc_type,
+        )
+    except (InputError, ModelNotAvailableError) as exc:
+        raise _input_error(exc) from exc
+    if as_json:
+        typer.echo(json.dumps(run.model_dump(mode="json"), indent=2))
+        return
+    console.print(run.answer)
+    console.print()
+    for c in run.citations:
+        console.print(f"  [cyan]{c.document}:{c.clause_id}[/] {c.text}")
+    console.print(
+        f"[dim]steps: {' → '.join(s.tool for s in run.steps) or 'none'} · "
+        f"{'Claude' if run.source == 'llm' else 'planner (no LLM)'} · "
+        f"{run.timings_ms['total'] / 1000:.1f} s[/]"
+    )
+    for warning in run.warnings:
+        console.print(f"[yellow]note:[/] {warning}")
+    console.print(f"[dim]{run.disclaimer}[/]")
+
+
 @retrieval_app.command("download")
 def retrieval_download(
     force: Annotated[bool, typer.Option(help="Download again even if present")] = False,
