@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!--#head-->
+  <title>Compare two documents · ClauseGuard</title>
+  <meta name="description" content="Compare two documents, or two versions of the same terms or policy, and see which risky clauses were added, removed or changed.">
+</head>
+<body>
+<!--#header-->
+<main id="main" class="tool">
+  <div class="wrap">
+    <div class="tool-head">
+      <div>
+        <h1>Compare two documents</h1>
+        <p>See what changed when a company updates its terms, or how two offers differ: which risky clauses were added, removed or reworded.</p>
+      </div>
+      <a class="btn btn-ghost btn-sm" href="/about#privacy"><svg aria-hidden="true"><use href="#i-lock"/></svg>Your documents are never stored</a>
+    </div>
+
+    <div class="panel" id="input-panel">
+      <section class="panel-section" aria-labelledby="cmp-type-title">
+        <div class="panel-title">
+          <span class="num-badge">1</span>
+          <h2 id="cmp-type-title">What kind of documents are these?</h2>
+          <span class="aside">Both must be the same kind</span>
+        </div>
+        <div class="type-select" id="cmp-types" role="radiogroup" aria-labelledby="cmp-type-title">
+          <label><input type="radio" name="cmp-type" value="auto" checked> Detect automatically</label>
+          <label><input type="radio" name="cmp-type" value="tos"> Terms of service</label>
+          <label><input type="radio" name="cmp-type" value="privacy"> Privacy policy</label>
+          <label><input type="radio" name="cmp-type" value="contract"> Contract</label>
+        </div>
+      </section>
+
+      <section class="panel-section" aria-labelledby="cmp-input-title">
+        <div class="panel-title">
+          <span class="num-badge">2</span>
+          <h2 id="cmp-input-title">Add both documents</h2>
+        </div>
+        <div class="cmp-inputs">
+          <div class="cmp-side">
+            <h3><span class="tag">A</span>Old version, or the first document</h3>
+            <label class="sr-only" for="old-text">Text of document A</label>
+            <textarea id="old-text" rows="9" placeholder="Paste document A here…"></textarea>
+            <div class="cmp-file"><span>or upload:</span><input type="file" id="old-file" accept=".pdf,.txt,.md,application/pdf,text/plain"></div>
+          </div>
+          <div class="cmp-side">
+            <h3><span class="tag">B</span>New version, or the second document</h3>
+            <label class="sr-only" for="new-text">Text of document B</label>
+            <textarea id="new-text" rows="9" placeholder="Paste document B here…"></textarea>
+            <div class="cmp-file"><span>or upload:</span><input type="file" id="new-file" accept=".pdf,.txt,.md,application/pdf,text/plain"></div>
+          </div>
+        </div>
+        <div class="examples" id="cmp-examples">
+          <span>Or try an example update:</span>
+          <button type="button" data-pair="privacy-update">Privacy policy: deletion right removed</button>
+          <button type="button" data-pair="tos-update">Terms: arbitration added</button>
+          <button type="button" data-pair="contract-update">Contract: non-compete added</button>
+        </div>
+      </section>
+
+      <section class="panel-section">
+        <div class="actions">
+          <button type="button" id="compare" class="btn btn-primary btn-lg" disabled>Compare documents <svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          <span id="status" role="status" aria-live="polite"></span>
+        </div>
+      </section>
+    </div>
+
+    <section id="results" class="results" hidden aria-labelledby="cmp-title">
+      <div class="panel verdict-banner">
+        <span class="verdict-tag" id="verdict-tag"></span>
+        <div>
+          <span class="eyebrow" id="cmp-type-name">Comparison</span>
+          <h2 id="cmp-title">Comparison</h2>
+          <p class="muted" id="cmp-counts"></p>
+        </div>
+        <div class="scores" aria-label="Risk score of A and B">
+          <div><small>A risk</small><span id="score-old">–</span></div>
+          <span class="arrow">→</span>
+          <div><small>B risk</small><span id="score-new">–</span></div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <h3 class="card-title">What changed</h3>
+          <ul class="summary-list" id="cmp-summary"></ul>
+          <ul id="cmp-warnings" class="warnings"></ul>
+        </div>
+        <div class="card ask" id="agent-card">
+          <h3 class="card-title"><svg aria-hidden="true"><use href="#i-chat"/></svg>Ask about these documents</h3>
+          <p class="card-note">The assistant decides which checks to run on A and B and cites the clauses it relies on.</p>
+          <ol id="agent-log" class="ask-log" aria-live="polite"></ol>
+          <div class="ask-suggest" id="agent-suggest"></div>
+          <form id="agent-form" class="ask-form" autocomplete="off">
+            <label class="sr-only" for="agent-input">Your request</label>
+            <input type="text" id="agent-input" maxlength="2000" placeholder="e.g. Did anything get worse for me?">
+            <button class="btn btn-primary" type="submit" id="agent-send">Ask</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="list-tools">
+          <h3 class="card-title" style="margin:0">Clause by clause</h3>
+          <label><input type="checkbox" id="only-risk" checked> Only changes that affect risk</label>
+          <span id="changes-count"></span>
+        </div>
+        <ol class="change-list" id="changes"></ol>
+      </div>
+    </section>
+  </div>
+</main>
+<!--#footer-->
+<script src="/static/compare.js?v={{version}}"></script>
+</body>
+</html>

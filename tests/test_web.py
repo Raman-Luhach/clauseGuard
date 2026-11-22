@@ -166,7 +166,8 @@ def test_extension_download(client):
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="Node.js not installed")
-def test_ui_javascript():
-    test_file = Path(__file__).parent / "js" / "app.test.mjs"
+@pytest.mark.parametrize("name", ["app.test.mjs", "compare.test.mjs"])
+def test_ui_javascript(name):
+    test_file = Path(__file__).parent / "js" / name
     result = subprocess.run(["node", "--test", str(test_file)], capture_output=True, text=True)
     assert result.returncode == 0, result.stdout + result.stderr

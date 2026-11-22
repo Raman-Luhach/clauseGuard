@@ -127,10 +127,43 @@ function wordCount(text) {
   return t ? t.split(/\s+/).length : 0;
 }
 
+/** Split an answer into text and citation pieces: "[C12]" and "[A:C12]" become
+ *  {cite: "C12", doc: "A" | null}; everything else {text}. */
+function citationTokens(text) {
+  const out = [];
+  const re = /\[(?:([AB]):)?(C\d+)\]/g;
+  let pos = 0;
+  let m;
+  while ((m = re.exec(text)) !== null) {
+    if (m.index > pos) out.push({ text: text.slice(pos, m.index) });
+    out.push({ cite: m[2], doc: m[1] || null });
+    pos = re.lastIndex;
+  }
+  if (pos < text.length) out.push({ text: text.slice(pos) });
+  return out;
+}
+
+/** {present, missing, not_applicable} counts of a protection checklist. */
+function checklistCounts(checks) {
+  const counts = { present: 0, missing: 0, not_applicable: 0 };
+  for (const c of checks || []) counts[c.status] = (counts[c.status] || 0) + 1;
+  return counts;
+}
+
+/** Example questions for the "Ask this document" box. */
+const SUGGESTED_QUESTIONS = {
+  tos: ["Can they close my account without warning?", "Can I cancel at any time?",
+    "Will I be told if the terms change?"],
+  privacy: ["Do they sell my personal data?", "Can I have my data deleted?",
+    "How long do they keep my data?"],
+  contract: ["How can this contract be ended?", "Does it renew automatically?",
+    "Is liability capped?"],
+};
+
 if (typeof module !== "undefined") {
   module.exports = {
     segments, severityCounts, summaryLine, detectionHint, groupBreakdown, verdictText,
-    reportText, wordCount, SEVERITY_ORDER,
+    reportText, wordCount, citationTokens, checklistCounts, SUGGESTED_QUESTIONS, SEVERITY_ORDER,
   };
 }
 
@@ -160,6 +193,9 @@ if (typeof document !== "undefined") {
   const state = {
     type: null, mode: "file", file: null, result: null, hidden: new Set(), query: "",
     userChoseType: false, names: {}, models: {}, detectSeq: 0, busy: false,
+    input: null,  // the input the shown report was made from (questions reuse it)
+    cite: null,  // {start, end} of a clause shown from an answer or the checklist
+    asking: false,
   };
 
   function hasInput() {
@@ -415,6 +451,8 @@ if (typeof document !== "undefined") {
         return;
       }
       state.result = body;
+      state.input = state.mode === "file" ? { file: state.file } : { text: $("text").value };
+      state.cite = null;
       state.hidden.clear();
       state.query = "";
       $("search").value = "";
@@ -521,16 +559,6 @@ if (typeof document !== "undefined") {
 
   function renderSide(r) {
     const list = $("protections-list");
-    const hasProtections = r.protections_found.length + r.protections_missing.length > 0;
-    if (hasProtections) {
-      $("protections-title").textContent = "Protections in this policy";
-      list.replaceChildren(
-        ...r.protections_found.map((p) => el("li", "ok", p)),
-        ...r.protections_missing.map((p) => el("li", "missing", p)),
-      );
-      return;
-    }
-    $("protections-title").textContent = "Read these first";
     // one line per category, most severe first; clicking jumps to its most confident clause
     const byLabel = new Map();
     r.findings.forEach((f, i) => {
@@ -589,8 +617,16 @@ if (typeof document !== "undefined") {
   }
 
   function renderDocument(r) {
-    const nodes = segments(r.text, r.findings).map((s) => {
+    const spans = state.cite
+      ? [...r.findings, { char_start: state.cite.start, char_end: state.cite.end }] : r.findings;
+    const nodes = segments(r.text, spans).map((s) => {
       if (s.finding === null) return document.createTextNode(s.text);
+      if (s.finding === r.findings.length) {
+        const mark = el("mark", "cite", s.text);
+        mark.id = "cite-mark";
+        mark.title = "Clause from the answer";
+        return mark;
+      }
       const f = r.findings[s.finding];
       const shown = matches(f);
       const mark = el("mark", shown ? `sev-${f.severity}` : "hidden-sev", s.text);
@@ -602,6 +638,163 @@ if (typeof document !== "undefined") {
       return mark;
     });
     $("document").replaceChildren(...nodes);
+  }
+
+  function partLine(title, text) {
+    const p = el("p", "part");
+    if (title) p.append(el("b", null, `${title}: `));
+    p.append(text);
+    return p;
+  }
+
+  function suggestionBox(sug) {
+    const box = el("details", "suggest-box");
+    box.addEventListener("click", (e) => e.stopPropagation());
+    const summary = el("summary", null, "Before you agree");
+    const body = el("div");
+    body.append(el("b", null, "Questions to ask"),
+      el("ul", null), el("b", null, "Points to consider"), el("ul", null));
+    const [, qList, , pList] = body.children;
+    sug.questions.forEach((q) => qList.append(el("li", null, q)));
+    sug.points.forEach((p) => pList.append(el("li", null, p)));
+    body.append(el("p", "muted small", "Suggestions only, not legal advice."));
+    box.append(summary, body);
+    return box;
+  }
+
+  /** Highlight a clause by its character range: its finding when it has one, else a
+   *  temporary highlight. */
+  function focusRange(start, end) {
+    const r = state.result;
+    const i = r.findings.findIndex((f) => f.char_start <= start && start < f.char_end);
+    if (i >= 0 && matches(r.findings[i])) {
+      state.cite = null;
+      renderDocument(r);
+      focusFinding(i, true);
+      return;
+    }
+    state.cite = { start, end };
+    renderDocument(r);
+    const mark = $("cite-mark");
+    if (!mark) return;
+    const pane = mark.closest(".doc-text");
+    if (pane && pane.scrollHeight > pane.clientHeight) {
+      pane.scrollTo({ top: mark.offsetTop - pane.offsetTop - pane.clientHeight / 3, behavior: "smooth" });
+    }
+    mark.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  function renderChecklist(r) {
+    const checks = r.protection_check || [];
+    const counts = checklistCounts(checks);
+    const card = $("checklist-card");
+    card.hidden = !checks.length;
+    if (!checks.length) return;
+    $("checklist-count").textContent = `${counts.missing} missing · ${counts.present} found`;
+    const STATUS = { present: "Found", missing: "Missing", not_applicable: "Not applicable" };
+    $("checklist").replaceChildren(...checks.map((c) => {
+      const item = el("li", `check-${c.status}`);
+      const head = el("div", "check-head");
+      head.append(el("span", `status ${c.status}`, STATUS[c.status]), el("strong", null, c.name));
+      if (c.status === "missing" && c.importance === "high") head.append(el("span", "badge sev-high", "Important"));
+      item.append(head);
+      if (c.status === "missing") item.append(el("p", "muted small", c.why));
+      if (c.evidence) {
+        const link = el("button", "link", `See clause ${c.evidence.clause_id}`);
+        link.type = "button";
+        link.addEventListener("click", () => focusRange(c.evidence.char_start, c.evidence.char_end));
+        item.append(link);
+      }
+      return item;
+    }));
+  }
+
+  /* ---- ask this document ---- */
+  function resetAsk(r) {
+    $("ask-log").replaceChildren();
+    $("ask-input").value = "";
+    const box = $("ask-suggest");
+    box.replaceChildren(...(SUGGESTED_QUESTIONS[r.document_type] || []).map((q) => {
+      const b = el("button", null, q);
+      b.type = "button";
+      b.addEventListener("click", () => { $("ask-input").value = q; ask(); });
+      return b;
+    }));
+  }
+
+  function citationButton(c) {
+    const b = el("button", `cite-chip sev-${c.severity || "none"}`, c.clause_id);
+    b.type = "button";
+    b.title = c.labels && c.labels.length ? c.labels.join(", ") : "Show in document";
+    b.addEventListener("click", () => focusRange(c.char_start, c.char_end));
+    return b;
+  }
+
+  function answerNode(answer) {
+    const bubble = el("div", "bubble answer");
+    const byId = Object.fromEntries(answer.citations.map((c) => [c.clause_id, c]));
+    const text = el("p");
+    for (const piece of citationTokens(answer.answer)) {
+      if (piece.text !== undefined) text.append(piece.text);
+      else if (byId[piece.cite]) text.append(citationButton(byId[piece.cite]));
+    }
+    bubble.append(text);
+    const inline = new Set(citationTokens(answer.answer).filter((p) => p.cite).map((p) => p.cite));
+    const extra = answer.citations.filter((c) => !inline.has(c.clause_id));
+    if (answer.source === "extractive" && answer.citations.length) {
+      const list = el("ul", "cited");
+      answer.citations.forEach((c) => {
+        const li = el("li");
+        li.append(citationButton(c), " ", c.text.length > 220 ? `${c.text.slice(0, 217)}…` : c.text);
+        list.append(li);
+      });
+      bubble.append(list);
+    } else if (extra.length) {
+      const line = el("p", "muted small", "Clauses used: ");
+      extra.forEach((c) => line.append(citationButton(c), " "));
+      bubble.append(line);
+    }
+    const meta = el("p", "meta",
+      answer.source === "llm" ? "Answered by Claude from the clauses shown · not legal advice"
+        : "Automatic answers are off: showing the most relevant clauses · not legal advice");
+    bubble.append(meta);
+    for (const w of answer.warnings || []) bubble.append(el("p", "warn small", w));
+    return bubble;
+  }
+
+  async function ask() {
+    const question = $("ask-input").value.trim();
+    if (!question || state.asking || !state.result || !state.input) return;
+    state.asking = true;
+    $("ask-send").disabled = true;
+    const log = $("ask-log");
+    const q = el("li", "turn");
+    q.append(el("div", "bubble question", question));
+    const pending = el("div", "bubble answer pending", "Looking through the document…");
+    q.append(pending);
+    log.append(q);
+    $("ask-input").value = "";
+    const form = new FormData();
+    form.append("question", question);
+    form.append("document_type", state.result.document_type);
+    if (state.input.file) form.append("file", state.input.file);
+    else form.append("text", state.input.text);
+    try {
+      const response = await fetch("/ask", { method: "POST", body: form });
+      const body = await response.json();
+      if (!response.ok) {
+        pending.replaceWith(el("div", "bubble answer error",
+          body.error ? body.error.message : "Something went wrong."));
+      } else {
+        pending.replaceWith(answerNode(body));
+      }
+    } catch (err) {
+      pending.replaceWith(el("div", "bubble answer error", "Could not reach the server."));
+    } finally {
+      state.asking = false;
+      $("ask-send").disabled = false;
+      q.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
   }
 
   function renderFindings(r) {
@@ -623,7 +816,12 @@ if (typeof document !== "undefined") {
         el("span", "label-name", f.labels[0].name),
         el("span", "meta", `${Math.round(f.labels[0].score * 100)}% sure${f.page ? ` · p. ${f.page}` : ""}`));
       const quote = el("p", "quote", f.text.length > 300 ? `${f.text.slice(0, 297)}…` : f.text);
-      const explanation = el("p", "explanation", f.explanation);
+      const explanation = el("div", "explanation");
+      const parts = f.explanation_parts;
+      if (parts && parts.says) explanation.append(partLine("What it says", parts.says));
+      explanation.append(partLine(parts && parts.says ? "What it means" : null, f.explanation));
+      if (parts && parts.why) explanation.append(el("p", "why", parts.why));
+      if (f.suggestions) explanation.append(suggestionBox(f.suggestions));
       const foot = el("div", "foot");
       const group = el("span", null, f.risk_group_name);
       const jump = el("button", "link", "Show in document");
@@ -657,6 +855,8 @@ if (typeof document !== "undefined") {
       renderTiles(r);
       renderGroups(r);
       renderSide(r);
+      renderChecklist(r);
+      resetAsk(r);
     }
     renderFilters(r);
     renderDocument(r);
@@ -698,6 +898,7 @@ if (typeof document !== "undefined") {
     $("download-report").addEventListener("click", downloadReport);
     $("print-report").addEventListener("click", () => window.print());
     $("search").addEventListener("input", (e) => { state.query = e.target.value.trim(); render(false); });
+    $("ask-form").addEventListener("submit", (e) => { e.preventDefault(); ask(); });
     document.querySelectorAll("#examples button").forEach((b) => {
       b.addEventListener("click", () => loadExample(b.dataset.example));
     });

@@ -92,3 +92,26 @@ test("word count", () => {
   assert.equal(wordCount("  one two\nthree  "), 3);
   assert.equal(wordCount("   "), 0);
 });
+
+const { citationTokens, checklistCounts, SUGGESTED_QUESTIONS } = require("../../src/clauseguard/web/static/app.js");
+
+test("citation tokens split answers into text and clause references", () => {
+  const parts = citationTokens("You can cancel [C12] but [A:C3] says otherwise.");
+  assert.deepEqual(parts, [
+    { text: "You can cancel " }, { cite: "C12", doc: null }, { text: " but " },
+    { cite: "C3", doc: "A" }, { text: " says otherwise." },
+  ]);
+  assert.deepEqual(citationTokens("No citations."), [{ text: "No citations." }]);
+  assert.deepEqual(citationTokens("[C1]"), [{ cite: "C1", doc: null }]);
+});
+
+test("checklist counts every status", () => {
+  const counts = checklistCounts([{ status: "present" }, { status: "missing" }, { status: "missing" },
+    { status: "not_applicable" }]);
+  assert.deepEqual(counts, { present: 1, missing: 2, not_applicable: 1 });
+  assert.deepEqual(checklistCounts(undefined), { present: 0, missing: 0, not_applicable: 0 });
+});
+
+test("suggested questions exist for every document type", () => {
+  for (const type of ["tos", "privacy", "contract"]) assert.ok(SUGGESTED_QUESTIONS[type].length >= 3);
+});

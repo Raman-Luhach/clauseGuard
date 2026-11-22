@@ -105,8 +105,27 @@
           <div class="bars" id="group-bars"></div>
         </div>
         <div class="card" id="protections-card">
-          <h3 class="card-title" id="protections-title">Protections in this policy</h3>
+          <h3 class="card-title" id="protections-title">Read these first</h3>
           <ul id="protections-list" class="protections"></ul>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card" id="checklist-card">
+          <h3 class="card-title">Protection check <span class="count-pill" id="checklist-count"></span></h3>
+          <p class="card-note">Protections you would expect in a document like this. <b>Missing</b> means ClauseGuard found no clause that provides it.</p>
+          <ul id="checklist" class="checklist"></ul>
+        </div>
+        <div class="card ask" id="ask-card">
+          <h3 class="card-title"><svg aria-hidden="true"><use href="#i-chat"/></svg>Ask this document</h3>
+          <p class="card-note">Answers come only from this document's clauses; click a clause number to see it highlighted.</p>
+          <ol id="ask-log" class="ask-log" aria-live="polite"></ol>
+          <div class="ask-suggest" id="ask-suggest"></div>
+          <form id="ask-form" class="ask-form" autocomplete="off">
+            <label class="sr-only" for="ask-input">Your question</label>
+            <input type="text" id="ask-input" maxlength="500" placeholder="e.g. Can they close my account without warning?">
+            <button class="btn btn-primary" type="submit" id="ask-send">Ask</button>
+          </form>
         </div>
       </div>
 

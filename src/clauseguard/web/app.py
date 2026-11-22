@@ -10,6 +10,10 @@ Endpoints:
   POST /analyze          multipart form: document_type (a type, or "auto") + file or text
   POST /analyze-combined multipart form: document_types (comma-separated, default all) + input
   POST /feedback         JSON: does the user agree with a flag? (no document text is stored)
+  POST /ask              multipart form: question, document_type (default auto), text or file
+  POST /compare          multipart form: document_type, old_text or old_file, new_text or new_file
+  POST /agent            multipart form: message, document_type, text or file (document A),
+                         optional text_b or file_b (document B)
 
 Browser extensions (chrome-extension:// and moz-extension:// origins) may call the API;
 more origins can be allowed with CLAUSEGUARD_CORS_ORIGINS (comma-separated).
@@ -33,6 +37,9 @@ from pydantic import BaseModel
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from clauseguard import __version__, pipeline
+from clauseguard.assistant.agent import AgentResult
+from clauseguard.assistant.compare import Comparison
+from clauseguard.assistant.qa import Answer
 from clauseguard.config import available_modules, load_module_config, load_taxonomy
 from clauseguard.errors import InputError, ModelNotAvailableError
 from clauseguard.evaluation.robustness import EXAMPLES
@@ -49,6 +56,7 @@ EXTENSION_DIR = _CODE_ROOT / "extension"
 PAGES = {
     "/": "home.html",
     "/analyze": "analyze.html",
+    "/compare": "compare.html",
     "/how-it-works": "how-it-works.html",
     "/models": "models.html",
     "/extension": "extension.html",
@@ -86,10 +94,14 @@ class _BadInput(Exception):
         self.status, self.code, self.message = status, code, message
 
 
-def _read_input(text: str | None, file: UploadFile | None) -> tuple[str | None, bytes | None, str]:
+def _read_input(
+    text: str | None, file: UploadFile | None, which: str = ""
+) -> tuple[str | None, bytes | None, str]:
     """(text, pdf_bytes, source) from a form with either a file or pasted text."""
     if (file is None) == (text is None or not text.strip()):
-        raise _BadInput(422, "missing_input", "Send either a file or pasted text (not both).")
+        raise _BadInput(
+            422, "missing_input", f"Send either a file or pasted text{which} (not both)."
+        )
     if file is None:
         return text, None, "text"
     data = file.file.read(MAX_PDF_BYTES + 1)
@@ -172,6 +184,20 @@ def _module_status() -> dict[str, dict]:
     return status
 
 
+def _assistant_status() -> dict:
+    from clauseguard.assistant.embeddings import get_embedder, get_reranker
+
+    embedder = get_embedder()
+    return {
+        "retrieval": "rerank"
+        if embedder.kind != "tfidf" and get_reranker() is not None
+        else "hybrid"
+        if embedder.kind != "tfidf"
+        else "tfidf",
+        "llm_answers": pipeline.get_explainer().enabled,
+    }
+
+
 def create_app() -> FastAPI:
     app = FastAPI(
         title="ClauseGuard",
@@ -200,6 +226,7 @@ def create_app() -> FastAPI:
                 "modules": modules,
                 "router": pipeline.router_ready(),
                 "llm_explanations": pipeline.get_explainer().enabled,
+                "assistant": _assistant_status(),
             },
         )
 
@@ -296,6 +323,89 @@ def create_app() -> FastAPI:
             log_analysis(result, source=source, latency_ms=latency / len(combined.results))
         return combined
 
+    def _assistant_errors(call):
+        """Run ``call`` and turn the usual input and model errors into JSON errors."""
+        try:
+            return call()
+        except _BadInput as exc:
+            return _error(exc.status, exc.code, exc.message)
+        except InputError as exc:
+            return _error(422, exc.code, exc.message, exc.details)
+        except ModelNotAvailableError as exc:
+            return _error(503, "model_unavailable", str(exc))
+
+    @app.post("/ask", response_model=Answer)
+    def ask(
+        question: Annotated[str, Form()],
+        document_type: Annotated[str | None, Form()] = None,
+        text: Annotated[str | None, Form()] = None,
+        file: Annotated[UploadFile | None, File()] = None,
+    ):
+        """Answer a question from the document's own clauses, with verified citations."""
+
+        def call():
+            body, pdf_bytes, _ = _read_input(text, file)
+            return pipeline.ask(
+                document_type or pipeline.AUTO,
+                question,
+                text=None if pdf_bytes else body,
+                pdf_bytes=pdf_bytes,
+            )
+
+        return _assistant_errors(call)
+
+    @app.post("/compare", response_model=Comparison)
+    def compare(
+        document_type: Annotated[str | None, Form()] = None,
+        old_text: Annotated[str | None, Form()] = None,
+        old_file: Annotated[UploadFile | None, File()] = None,
+        new_text: Annotated[str | None, Form()] = None,
+        new_file: Annotated[UploadFile | None, File()] = None,
+    ):
+        """Compare two documents or versions: clauses added, removed and changed."""
+
+        def call():
+            a_text, a_pdf, _ = _read_input(old_text, old_file, " for the first document")
+            b_text, b_pdf, _ = _read_input(new_text, new_file, " for the second document")
+            return pipeline.compare(
+                document_type or pipeline.AUTO,
+                old_text=None if a_pdf else a_text,
+                old_pdf=a_pdf,
+                new_text=None if b_pdf else b_text,
+                new_pdf=b_pdf,
+            )
+
+        return _assistant_errors(call)
+
+    @app.post("/agent", response_model=AgentResult)
+    def agent(
+        message: Annotated[str, Form()],
+        document_type: Annotated[str | None, Form()] = None,
+        text: Annotated[str | None, Form()] = None,
+        file: Annotated[UploadFile | None, File()] = None,
+        text_b: Annotated[str | None, Form()] = None,
+        file_b: Annotated[UploadFile | None, File()] = None,
+    ):
+        """The agent: plans the analysis (route, analyse, retrieve, check protections,
+        compare, explain) for a request about one or two documents."""
+
+        def call():
+            documents: dict[str, str] = {}
+            pdfs: dict[str, bytes] = {}
+            for doc, (t, f) in {"A": (text, file), "B": (text_b, file_b)}.items():
+                if doc == "B" and f is None and not (t or "").strip():
+                    continue
+                body, pdf_bytes, _ = _read_input(t, f, f" for document {doc}")
+                if pdf_bytes is not None:
+                    pdfs[doc] = pdf_bytes
+                else:
+                    documents[doc] = body
+            return pipeline.run_agent(
+                message, documents=documents, pdfs=pdfs, document_type=document_type or None
+            )
+
+        return _assistant_errors(call)
+
     @app.post("/feedback", status_code=204)
     def feedback(item: Feedback) -> None:
         log_feedback(item.document_type, item.model_run, item.label, item.agree)
@@ -306,6 +416,30 @@ def create_app() -> FastAPI:
         if not path.is_file():
             return _error(404, "no_example", "No example for this document type.")
         return PlainTextResponse(path.read_text(encoding="utf-8"))
+
+    @app.get("/examples/compare/{pair_id}", include_in_schema=False)
+    def compare_example(pair_id: str):
+        """An example pair (old and new version) for the comparison page, built from the
+        evaluation pairs in eval/compare_pairs.yaml."""
+        from clauseguard.evaluation.assistant import EVAL_DIR, build_pair
+
+        path = EVAL_DIR / "compare_pairs.yaml"
+        if not path.is_file():
+            return _error(404, "no_example", "No comparison examples in this installation.")
+        import yaml
+
+        pairs = {p["id"]: p for p in yaml.safe_load(path.read_text(encoding="utf-8"))["pairs"]}
+        pair = pairs.get(pair_id)
+        if pair is None:
+            return _error(404, "no_example", "No such example.")
+        old, new = build_pair(pair)
+        return {
+            "id": pair_id,
+            "document_type": pair["document_type"],
+            "description": pair["description"],
+            "old": old,
+            "new": new,
+        }
 
     @app.get("/taxonomy")
     def taxonomy() -> dict:
