@@ -1,0 +1,361 @@
+{
+  "tos": {
+    "selected": "tos-legal-bert-s13-20261024-033206",
+    "validation": {
+      "tfidf": {
+        "seeds": 1,
+        "macro_f1": [
+          0.7473447927643133
+        ]
+      },
+      "tfidf-os": {
+        "seeds": 1,
+        "macro_f1": [
+          0.7303747467537589
+        ]
+      },
+      "majority": {
+        "seeds": 1,
+        "macro_f1": [
+          0.0
+        ]
+      },
+      "legal-bert": {
+        "seeds": 1,
+        "macro_f1": [
+          0.7651039078550522
+        ]
+      },
+      "legal-bert-os": {
+        "seeds": 1,
+        "macro_f1": [
+          0.6867520622262618
+        ]
+      },
+      "deberta": {
+        "seeds": 3,
+        "macro_f1": [
+          0.7597876604837044,
+          0.7493550367261951,
+          0.7600219645317269
+        ]
+      },
+      "deberta-os": {
+        "seeds": 1,
+        "macro_f1": [
+          0.7542494981154915
+        ]
+      }
+    },
+    "test": {
+      "tfidf": {
+        "macro F1": [
+          0.7471464383363138
+        ],
+        "micro F1": [
+          0.739240506329114
+        ],
+        "any-risk recall": [
+          0.8372093023255814
+        ],
+        "any-risk precision": [
+          0.7912087912087912
+        ],
+        "document macro F1": [
+          0.9580316742081448
+        ]
+      },
+      "tfidf-os": {
+        "macro F1": [
+          0.7430195760428033
+        ],
+        "micro F1": [
+          0.7177033492822966
+        ],
+        "any-risk recall": [
+          0.8546511627906976
+        ],
+        "any-risk precision": [
+          0.7577319587628866
+        ],
+        "document macro F1": [
+          0.9580316742081448
+        ]
+      },
+      "majority": {
+        "macro F1": [
+          0.0
+        ],
+        "micro F1": [
+          0.0
+        ],
+        "any-risk recall": [
+          0.0
+        ],
+        "any-risk precision": [
+          0.0
+        ],
+        "document macro F1": [
+          0.0
+        ]
+      },
+      "legal-bert": {
+        "macro F1": [
+          0.7704858486523958
+        ],
+        "micro F1": [
+          0.7623762376237624
+        ],
+        "any-risk recall": [
+          0.872093023255814
+        ],
+        "any-risk precision": [
+          0.78125
+        ],
+        "document macro F1": [
+          0.9764527268397237
+        ]
+      }
+    }
+  },
+  "privacy": {
+    "selected": "privacy-privbert-s87-20261024-054534",
+    "validation": {
+      "tfidf": {
+        "seeds": 1,
+        "macro_f1": [
+          0.77568278197967
+        ]
+      },
+      "privbert": {
+        "seeds": 1,
+        "macro_f1": [
+          0.8462760248437694
+        ]
+      },
+      "privbert-os": {
+        "seeds": 1,
+        "macro_f1": [
+          0.832333553392812
+        ]
+      },
+      "majority": {
+        "seeds": 1,
+        "macro_f1": [
+          0.0
+        ]
+      },
+      "deberta": {
+        "seeds": 3,
+        "macro_f1": [
+          0.8337842425938485,
+          0.8296598977722704,
+          0.8380269709189434
+        ]
+      },
+      "deberta-os": {
+        "seeds": 1,
+        "macro_f1": [
+          0.8298123568320493
+        ]
+      }
+    },
+    "test": {
+      "tfidf": {
+        "macro F1": [
+          0.7335732447283317
+        ],
+        "micro F1": [
+          0.7494181536074477
+        ],
+        "any-risk recall": [
+          0.8741007194244604
+        ],
+        "any-risk precision": [
+          0.8836363636363637
+        ],
+        "document macro F1": [
+          0.9205831025546167
+        ]
+      },
+      "majority": {
+        "macro F1": [
+          0.0
+        ],
+        "micro F1": [
+          0.0
+        ],
+        "any-risk recall": [
+          0.0
+        ],
+        "any-risk precision": [
+          0.0
+        ],
+        "document macro F1": [
+          0.0
+        ]
+      },
+      "privbert": {
+        "macro F1": [
+          0.7689003410812254
+        ],
+        "micro F1": [
+          0.7799227799227799
+        ],
+        "any-risk recall": [
+          0.935251798561151
+        ],
+        "any-risk precision": [
+          0.9122807017543859
+        ],
+        "document macro F1": [
+          0.9343027125380067
+        ]
+      }
+    }
+  },
+  "contract": {
+    "selected": "contract-legal-bert-s87-20261027-155847",
+    "validation": {
+      "tfidf": {
+        "seeds": 2,
+        "macro_f1": [
+          0.659723101126949,
+          0.5784102529062909
+        ]
+      },
+      "tfidf-os": {
+        "seeds": 1,
+        "macro_f1": [
+          0.657311800490072
+        ]
+      },
+      "majority": {
+        "seeds": 1,
+        "macro_f1": [
+          0.0
+        ]
+      },
+      "legal-bert": {
+        "seeds": 1,
+        "macro_f1": [
+          0.7080003512734244
+        ]
+      },
+      "legal-bert-r8": {
+        "seeds": 3,
+        "macro_f1": [
+          0.704090375996155,
+          0.6937798749057243,
+          0.7056177483006784
+        ]
+      },
+      "legal-bert-os-r8": {
+        "seeds": 1,
+        "macro_f1": [
+          0.6983033345264262
+        ]
+      },
+      "deberta-r8": {
+        "seeds": 1,
+        "macro_f1": [
+          0.6677153179839938
+        ]
+      },
+      "deberta-os-r8": {
+        "seeds": 1,
+        "macro_f1": [
+          0.6594941398318551
+        ]
+      }
+    },
+    "test": {
+      "tfidf": {
+        "macro F1": [
+          0.5561985071584081,
+          0.5506123696337275
+        ],
+        "micro F1": [
+          0.5930324623911323,
+          0.5909090909090909
+        ],
+        "any-risk recall": [
+          0.5922098569157392,
+          0.5389507154213037
+        ],
+        "any-risk precision": [
+          0.6506550218340611,
+          0.7099476439790576
+        ],
+        "document macro F1": [
+          0.7586079445326858,
+          0.7712933859926142
+        ],
+        "clause recall": [
+          0.6071133167907361,
+          0.5616211745244003
+        ]
+      },
+      "tfidf-os": {
+        "macro F1": [
+          0.5627327822123829
+        ],
+        "micro F1": [
+          0.6034973566490444
+        ],
+        "any-risk recall": [
+          0.5842607313195548
+        ],
+        "any-risk precision": [
+          0.6830855018587361
+        ],
+        "document macro F1": [
+          0.7675168964919943
+        ],
+        "clause recall": [
+          0.6013234077750207
+        ]
+      },
+      "majority": {
+        "macro F1": [
+          0.0
+        ],
+        "micro F1": [
+          0.0
+        ],
+        "any-risk recall": [
+          0.0
+        ],
+        "any-risk precision": [
+          0.0
+        ],
+        "document macro F1": [
+          0.0
+        ],
+        "clause recall": [
+          0.0
+        ]
+      },
+      "legal-bert": {
+        "macro F1": [
+          0.62514146857783
+        ],
+        "micro F1": [
+          0.657555642327216
+        ],
+        "any-risk recall": [
+          0.6637519872813991
+        ],
+        "any-risk precision": [
+          0.7028619528619529
+        ],
+        "document macro F1": [
+          0.8204301061736802
+        ],
+        "clause recall": [
+          0.6799007444168734
+        ]
+      }
+    }
+  }
+}

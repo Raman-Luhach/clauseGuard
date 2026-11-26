@@ -23,6 +23,9 @@ missing, compares two documents or versions, suggests questions to ask before ag
 lets an agent (Claude with tool use) plan the analysis. The classifiers stay the source of
 truth for risk; every feature also works without an LLM.
 
+All results (classifier scores, robustness, speed, the assistant evaluation) are in
+[reports/](reports/README.md).
+
 See [docs/PLAN.md](docs/PLAN.md) for the full plan.
 
 ## Setup

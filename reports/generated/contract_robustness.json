@@ -1,0 +1,190 @@
+{
+  "module": "contract",
+  "run": "contract-legal-bert-s87-20261027-155847",
+  "perturbations": {
+    "all_caps": {
+      "units": 200,
+      "still_correct": 1.0
+    },
+    "pdf_line_wrap": {
+      "units": 200,
+      "still_correct": 1.0
+    },
+    "clause_numbering": {
+      "units": 200,
+      "still_correct": 0.965
+    },
+    "extra_whitespace": {
+      "units": 200,
+      "still_correct": 1.0
+    },
+    "typos": {
+      "units": 200,
+      "still_correct": 0.835
+    }
+  },
+  "hand_written": {
+    "paraphrase": {
+      "pass_rate": 0.9166666666666666,
+      "cases": [
+        {
+          "text": "This Agreement is governed by the laws of the State of New York, without regard to its conflict of laws principles.",
+          "expect": [
+            "contract:governing_law"
+          ],
+          "got": [
+            "contract:governing_law"
+          ],
+          "pass": true
+        },
+        {
+          "text": "Neither party may transfer this Agreement to a third party without the other party's written approval.",
+          "expect": [
+            "contract:anti_assignment"
+          ],
+          "got": [
+            "contract:anti_assignment"
+          ],
+          "pass": true
+        },
+        {
+          "text": "During the term and for two years thereafter, Consultant shall not engage in any business that competes with the Company.",
+          "expect": [
+            "contract:non_compete"
+          ],
+          "got": [
+            "contract:non_compete"
+          ],
+          "pass": true
+        },
+        {
+          "text": "Either party may terminate this Agreement at any time, for any reason, upon thirty days' written notice.",
+          "expect": [
+            "contract:termination_for_convenience"
+          ],
+          "got": [
+            "contract:termination_for_convenience"
+          ],
+          "pass": true
+        },
+        {
+          "text": "This Agreement shall automatically renew for successive one-year periods unless either party gives notice of non-renewal.",
+          "expect": [
+            "contract:renewal_term"
+          ],
+          "got": [
+            "contract:notice_period_to_terminate_renewal",
+            "contract:renewal_term"
+          ],
+          "pass": true
+        },
+        {
+          "text": "In no event shall either party's total liability exceed the fees paid in the twelve months preceding the claim.",
+          "expect": [
+            "contract:cap_on_liability"
+          ],
+          "got": [
+            "contract:cap_on_liability",
+            "contract:uncapped_liability"
+          ],
+          "pass": true
+        },
+        {
+          "text": "Licensee shall maintain commercial general liability insurance of at least $1,000,000 per occurrence.",
+          "expect": [
+            "contract:insurance"
+          ],
+          "got": [
+            "contract:insurance"
+          ],
+          "pass": true
+        },
+        {
+          "text": "Company may audit Distributor's books and records relating to the Products upon reasonable notice.",
+          "expect": [
+            "contract:audit_rights"
+          ],
+          "got": [
+            "contract:audit_rights"
+          ],
+          "pass": true
+        },
+        {
+          "text": "Distributor shall be the exclusive distributor of the Products in the Territory.",
+          "expect": [
+            "contract:exclusivity"
+          ],
+          "got": [
+            "contract:exclusivity"
+          ],
+          "pass": true
+        },
+        {
+          "text": "All intellectual property created by Contractor in performing the Services shall be the sole property of the Company.",
+          "expect": [
+            "contract:ip_ownership_assignment"
+          ],
+          "got": [],
+          "pass": false
+        },
+        {
+          "text": "Customer shall purchase a minimum of 10,000 units in each calendar year of the Term.",
+          "expect": [
+            "contract:minimum_commitment"
+          ],
+          "got": [
+            "contract:minimum_commitment"
+          ],
+          "pass": true
+        },
+        {
+          "text": "During the Term, neither party shall solicit or hire any employee of the other party.",
+          "expect": [
+            "contract:no_solicit_of_employees"
+          ],
+          "got": [
+            "contract:no_solicit_of_employees"
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "neutral": {
+      "pass_rate": 1.0,
+      "cases": [
+        {
+          "text": "The parties have executed this Agreement as of the date first written above.",
+          "got": [],
+          "pass": true
+        },
+        {
+          "text": "Headings are for convenience only and do not affect the interpretation of this Agreement.",
+          "got": [],
+          "pass": true
+        },
+        {
+          "text": "Notices shall be delivered by email to the addresses set out in Schedule A.",
+          "got": [],
+          "pass": true
+        },
+        {
+          "text": "This Agreement may be executed in counterparts, each of which is an original.",
+          "got": [],
+          "pass": true
+        }
+      ]
+    }
+  },
+  "out_of_scope": {
+    "words": 208,
+    "risky_flags": 0,
+    "per_1000_words": 0.0,
+    "warned": true
+  },
+  "long_document": {
+    "words": 53008,
+    "units": 2032,
+    "seconds": 86.95,
+    "completed": true
+  }
+}

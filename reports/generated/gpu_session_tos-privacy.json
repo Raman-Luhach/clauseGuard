@@ -1,0 +1,31 @@
+{
+  "tos": {
+    "metric": "macro_f1",
+    "comparison": {
+      "distilbert": 0.7626591851134727,
+      "legal-bert": 0.8195584912618414
+    },
+    "winner": "legal-bert",
+    "seed_runs": {
+      "tos-legal-bert-s13-20261024-033206": 0.8195584912618414,
+      "tos-legal-bert-s42-20261024-035240": 0.7962155453369735,
+      "tos-legal-bert-s87-20261024-041051": 0.7957495364755017
+    },
+    "selected": "tos-legal-bert-s13-20261024-033206"
+  },
+  "privacy": {
+    "metric": "macro_f1",
+    "comparison": {
+      "distilbert": 0.8129824465898282,
+      "legal-bert": 0.8346412052545017,
+      "privbert": 0.836772255631218
+    },
+    "winner": "privbert",
+    "seed_runs": {
+      "privacy-privbert-s13-20261024-051142": 0.836772255631218,
+      "privacy-privbert-s42-20261024-053123": 0.8423947635771964,
+      "privacy-privbert-s87-20261024-054534": 0.8462760248437694
+    },
+    "selected": "privacy-privbert-s87-20261024-054534"
+  }
+}

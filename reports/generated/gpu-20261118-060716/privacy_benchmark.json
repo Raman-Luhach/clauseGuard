@@ -1,0 +1,72 @@
+{
+  "module": "privacy",
+  "run": "privacy-deberta-s13-20261118-025638",
+  "repeats": 5,
+  "machine": "x86_64, 30 CPU threads, Linux",
+  "screening": false,
+  "sizes": {
+    "short": {
+      "words": 500,
+      "ms": {
+        "segmentation": {
+          "p50": 6.4,
+          "p95": 6.5
+        },
+        "classification": {
+          "p50": 314.0,
+          "p95": 315.08
+        },
+        "findings_and_explanations": {
+          "p50": 0.1,
+          "p95": 0.1
+        },
+        "total": {
+          "p50": 320.8,
+          "p95": 321.79999999999995
+        }
+      }
+    },
+    "medium": {
+      "words": 2500,
+      "ms": {
+        "segmentation": {
+          "p50": 29.5,
+          "p95": 35.32
+        },
+        "classification": {
+          "p50": 1092.7,
+          "p95": 1118.14
+        },
+        "findings_and_explanations": {
+          "p50": 0.8,
+          "p95": 0.8
+        },
+        "total": {
+          "p50": 1124.2,
+          "p95": 1154.22
+        }
+      }
+    },
+    "long": {
+      "words": 5000,
+      "ms": {
+        "segmentation": {
+          "p50": 57.3,
+          "p95": 63.419999999999995
+        },
+        "classification": {
+          "p50": 2136.8,
+          "p95": 2297.62
+        },
+        "findings_and_explanations": {
+          "p50": 1.3,
+          "p95": 1.3
+        },
+        "total": {
+          "p50": 2195.9,
+          "p95": 2362.3
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "module": "contract",
+  "run": "contract-legal-bert-r8-s13-20261118-030838",
+  "repeats": 5,
+  "machine": "x86_64, 30 CPU threads, Linux",
+  "screening": false,
+  "sizes": {
+    "short": {
+      "words": 500,
+      "ms": {
+        "segmentation": {
+          "p50": 5.9,
+          "p95": 6.0
+        },
+        "classification": {
+          "p50": 206.1,
+          "p95": 210.74
+        },
+        "findings_and_explanations": {
+          "p50": 0.5,
+          "p95": 0.5
+        },
+        "total": {
+          "p50": 212.6,
+          "p95": 217.24
+        }
+      }
+    },
+    "medium": {
+      "words": 2500,
+      "ms": {
+        "segmentation": {
+          "p50": 26.9,
+          "p95": 32.5
+        },
+        "classification": {
+          "p50": 725.3,
+          "p95": 732.9
+        },
+        "findings_and_explanations": {
+          "p50": 1.5,
+          "p95": 1.5
+        },
+        "total": {
+          "p50": 753.9,
+          "p95": 767.02
+        }
+      }
+    },
+    "long": {
+      "words": 5000,
+      "ms": {
+        "segmentation": {
+          "p50": 53.7,
+          "p95": 56.46
+        },
+        "classification": {
+          "p50": 1489.5,
+          "p95": 1543.24
+        },
+        "findings_and_explanations": {
+          "p50": 2.5,
+          "p95": 2.58
+        },
+        "total": {
+          "p50": 1545.7,
+          "p95": 1602.24
+        }
+      }
+    }
+  }
+}

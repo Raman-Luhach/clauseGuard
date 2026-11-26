@@ -1,0 +1,72 @@
+{
+  "module": "privacy",
+  "run": "privacy-privbert-s87-20261024-054534",
+  "repeats": 5,
+  "machine": "arm64, 8 CPU threads, Darwin",
+  "screening": false,
+  "sizes": {
+    "short": {
+      "words": 500,
+      "ms": {
+        "segmentation": {
+          "p50": 6.8,
+          "p95": 7.08
+        },
+        "classification": {
+          "p50": 581.6,
+          "p95": 585.74
+        },
+        "findings_and_explanations": {
+          "p50": 0.2,
+          "p95": 0.27999999999999997
+        },
+        "total": {
+          "p50": 588.6,
+          "p95": 592.96
+        }
+      }
+    },
+    "medium": {
+      "words": 2500,
+      "ms": {
+        "segmentation": {
+          "p50": 69.7,
+          "p95": 108.72
+        },
+        "classification": {
+          "p50": 6550.7,
+          "p95": 7959.1
+        },
+        "findings_and_explanations": {
+          "p50": 3.3,
+          "p95": 3.9
+        },
+        "total": {
+          "p50": 6617.4,
+          "p95": 8072.2
+        }
+      }
+    },
+    "long": {
+      "words": 5000,
+      "ms": {
+        "segmentation": {
+          "p50": 115.5,
+          "p95": 119.74000000000001
+        },
+        "classification": {
+          "p50": 12176.3,
+          "p95": 13280.699999999999
+        },
+        "findings_and_explanations": {
+          "p50": 9.1,
+          "p95": 11.100000000000001
+        },
+        "total": {
+          "p50": 12296.4,
+          "p95": 13403.800000000001
+        }
+      }
+    }
+  }
+}

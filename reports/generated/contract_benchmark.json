@@ -1,0 +1,72 @@
+{
+  "module": "contract",
+  "run": "contract-legal-bert-s87-20261027-155847",
+  "repeats": 5,
+  "machine": "arm64, 8 CPU threads, Darwin",
+  "screening": true,
+  "sizes": {
+    "short": {
+      "words": 500,
+      "ms": {
+        "segmentation": {
+          "p50": 17.2,
+          "p95": 23.74
+        },
+        "classification": {
+          "p50": 1211.5,
+          "p95": 1366.8200000000002
+        },
+        "findings_and_explanations": {
+          "p50": 1.1,
+          "p95": 4.46
+        },
+        "total": {
+          "p50": 1229.9,
+          "p95": 1394.6799999999998
+        }
+      }
+    },
+    "medium": {
+      "words": 2500,
+      "ms": {
+        "segmentation": {
+          "p50": 59.0,
+          "p95": 85.46
+        },
+        "classification": {
+          "p50": 2705.8,
+          "p95": 4199.0599999999995
+        },
+        "findings_and_explanations": {
+          "p50": 4.7,
+          "p95": 7.0
+        },
+        "total": {
+          "p50": 2763.8,
+          "p95": 4275.0
+        }
+      }
+    },
+    "long": {
+      "words": 5000,
+      "ms": {
+        "segmentation": {
+          "p50": 97.2,
+          "p95": 109.58
+        },
+        "classification": {
+          "p50": 5685.6,
+          "p95": 5820.099999999999
+        },
+        "findings_and_explanations": {
+          "p50": 4.6,
+          "p95": 11.26
+        },
+        "total": {
+          "p50": 5787.5,
+          "p95": 5926.3
+        }
+      }
+    }
+  }
+}

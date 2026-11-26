@@ -1,0 +1,16 @@
+{
+  "contract": {
+    "metric": "macro_f1",
+    "comparison": {
+      "distilbert": 0.6113391838168841,
+      "legal-bert": 0.6219483218735448
+    },
+    "winner": "legal-bert",
+    "seed_runs": {
+      "contract-legal-bert-s13-20261027-120448": 0.6219483218735448,
+      "contract-legal-bert-s42-20261027-140153": 0.6371390192661337,
+      "contract-legal-bert-s87-20261027-155847": 0.637625431954753
+    },
+    "selected": "contract-legal-bert-s87-20261027-155847"
+  }
+}

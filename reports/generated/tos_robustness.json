@@ -1,0 +1,191 @@
+{
+  "module": "tos",
+  "run": "tos-legal-bert-s13-20261024-033206",
+  "perturbations": {
+    "all_caps": {
+      "units": 186,
+      "still_correct": 1.0
+    },
+    "pdf_line_wrap": {
+      "units": 186,
+      "still_correct": 1.0
+    },
+    "clause_numbering": {
+      "units": 186,
+      "still_correct": 0.967741935483871
+    },
+    "extra_whitespace": {
+      "units": 186,
+      "still_correct": 1.0
+    },
+    "typos": {
+      "units": 186,
+      "still_correct": 0.8387096774193549
+    }
+  },
+  "hand_written": {
+    "paraphrase": {
+      "pass_rate": 0.8333333333333334,
+      "cases": [
+        {
+          "text": "We reserve the right to shut down your profile whenever we see fit, with no warning.",
+          "expect": [
+            "tos:unilateral_termination"
+          ],
+          "got": [
+            "tos:unilateral_termination"
+          ],
+          "pass": true
+        },
+        {
+          "text": "Your access to the platform may be revoked at our discretion and without prior notification.",
+          "expect": [
+            "tos:unilateral_termination"
+          ],
+          "got": [
+            "tos:unilateral_termination"
+          ],
+          "pass": true
+        },
+        {
+          "text": "This agreement may be amended by us from time to time, and continuing to use the app means you accept the amended version.",
+          "expect": [
+            "tos:unilateral_change"
+          ],
+          "got": [
+            "tos:unilateral_change"
+          ],
+          "pass": true
+        },
+        {
+          "text": "We can update these terms at any moment and the new version applies as soon as it is posted.",
+          "expect": [
+            "tos:unilateral_change"
+          ],
+          "got": [
+            "tos:unilateral_change"
+          ],
+          "pass": true
+        },
+        {
+          "text": "We are not responsible for any loss of data, profits or business that results from your use of the app.",
+          "expect": [
+            "tos:limitation_of_liability"
+          ],
+          "got": [],
+          "pass": false
+        },
+        {
+          "text": "In no event shall our total liability to you exceed one hundred dollars.",
+          "expect": [
+            "tos:limitation_of_liability"
+          ],
+          "got": [
+            "tos:limitation_of_liability"
+          ],
+          "pass": true
+        },
+        {
+          "text": "Any claim between you and us will be settled by final and binding arbitration instead of in court.",
+          "expect": [
+            "tos:arbitration"
+          ],
+          "got": [
+            "tos:arbitration"
+          ],
+          "pass": true
+        },
+        {
+          "text": "You give up your right to take part in a class action against the company.",
+          "expect": [
+            "tos:arbitration"
+          ],
+          "got": [],
+          "pass": false
+        },
+        {
+          "text": "These terms shall be interpreted in accordance with the laws of Ireland.",
+          "expect": [
+            "tos:choice_of_law"
+          ],
+          "got": [
+            "tos:choice_of_law"
+          ],
+          "pass": true
+        },
+        {
+          "text": "You agree that the courts of London have exclusive jurisdiction over any dispute arising from these terms.",
+          "expect": [
+            "tos:jurisdiction"
+          ],
+          "got": [
+            "tos:jurisdiction"
+          ],
+          "pass": true
+        },
+        {
+          "text": "We may delete any material you upload if we believe it breaks these rules.",
+          "expect": [
+            "tos:content_removal"
+          ],
+          "got": [
+            "tos:content_removal"
+          ],
+          "pass": true
+        },
+        {
+          "text": "By accessing or browsing the site you accept these terms in full.",
+          "expect": [
+            "tos:contract_by_using"
+          ],
+          "got": [
+            "tos:contract_by_using"
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "neutral": {
+      "pass_rate": 1.0,
+      "cases": [
+        {
+          "text": "Thank you for choosing our photo sharing app.",
+          "got": [],
+          "pass": true
+        },
+        {
+          "text": "These terms explain how you can share pictures with your friends and family.",
+          "got": [],
+          "pass": true
+        },
+        {
+          "text": "If you have questions about your order, please email our support team.",
+          "got": [],
+          "pass": true
+        },
+        {
+          "text": "You can change your profile picture at any time from the settings page.",
+          "got": [],
+          "pass": true
+        },
+        {
+          "text": "Our offices are closed on public holidays.",
+          "got": [],
+          "pass": true
+        }
+      ]
+    }
+  },
+  "out_of_scope": {
+    "words": 208,
+    "risky_flags": 0,
+    "per_1000_words": 0.0,
+    "warned": true
+  },
+  "long_document": {
+    "words": 52626,
+    "units": 2744,
+    "seconds": 45.3,
+    "completed": true
+  }
+}

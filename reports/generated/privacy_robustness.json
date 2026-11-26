@@ -1,0 +1,228 @@
+{
+  "module": "privacy",
+  "run": "privacy-privbert-s87-20261024-054534",
+  "perturbations": {
+    "all_caps": {
+      "units": 200,
+      "still_correct": 0.75
+    },
+    "pdf_line_wrap": {
+      "units": 200,
+      "still_correct": 0.985
+    },
+    "clause_numbering": {
+      "units": 200,
+      "still_correct": 0.945
+    },
+    "extra_whitespace": {
+      "units": 200,
+      "still_correct": 1.0
+    },
+    "typos": {
+      "units": 200,
+      "still_correct": 0.955
+    }
+  },
+  "hand_written": {
+    "paraphrase": {
+      "pass_rate": 1.0,
+      "cases": [
+        {
+          "text": "We pass information about your activity to advertising networks so they can show you ads that match your interests.",
+          "expect": [
+            "privacy:third_party_sharing",
+            "privacy:sharing_ads_marketing"
+          ],
+          "got": [
+            "privacy:first_party_collection",
+            "privacy:sharing_ads_marketing",
+            "privacy:third_party_sharing"
+          ],
+          "pass": true
+        },
+        {
+          "text": "Analytics providers and other business partners may receive your device identifiers and usage data.",
+          "expect": [
+            "privacy:third_party_sharing"
+          ],
+          "got": [
+            "privacy:third_party_sharing"
+          ],
+          "pass": true
+        },
+        {
+          "text": "You can ask us at any time to delete your account and all personal data associated with it.",
+          "expect": [
+            "privacy:user_access"
+          ],
+          "got": [
+            "privacy:other",
+            "privacy:user_access"
+          ],
+          "pass": true
+        },
+        {
+          "text": "You have the right to see, correct or erase the personal information we hold about you.",
+          "expect": [
+            "privacy:user_access"
+          ],
+          "got": [
+            "privacy:other",
+            "privacy:user_access"
+          ],
+          "pass": true
+        },
+        {
+          "text": "You may opt out of receiving marketing emails by using the unsubscribe link in any message.",
+          "expect": [
+            "privacy:user_choice"
+          ],
+          "got": [
+            "privacy:user_choice"
+          ],
+          "pass": true
+        },
+        {
+          "text": "We protect your information with encryption in transit and at rest, and we restrict access to authorised staff.",
+          "expect": [
+            "privacy:data_security"
+          ],
+          "got": [
+            "privacy:data_security"
+          ],
+          "pass": true
+        },
+        {
+          "text": "We retain your personal information for as long as your account is active and delete it within 90 days after closure.",
+          "expect": [
+            "privacy:data_retention"
+          ],
+          "got": [
+            "privacy:data_retention"
+          ],
+          "pass": true
+        },
+        {
+          "text": "We may revise this policy from time to time and will post the updated version on this page.",
+          "expect": [
+            "privacy:policy_change"
+          ],
+          "got": [
+            "privacy:change_without_personal_notice",
+            "privacy:policy_change"
+          ],
+          "pass": true
+        },
+        {
+          "text": "When you create an account we collect your name, email address, phone number and approximate location.",
+          "expect": [
+            "privacy:first_party_collection"
+          ],
+          "got": [
+            "privacy:first_party_collection"
+          ],
+          "pass": true
+        },
+        {
+          "text": "Our service is not intended for children under 13 and we do not knowingly collect information from them.",
+          "expect": [
+            "privacy:international_audiences"
+          ],
+          "got": [
+            "privacy:international_audiences"
+          ],
+          "pass": true
+        },
+        {
+          "text": "Our website does not respond to Do Not Track signals sent by your browser.",
+          "expect": [
+            "privacy:do_not_track"
+          ],
+          "got": [
+            "privacy:do_not_track"
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "negation": {
+      "pass_rate": 1.0,
+      "cases": [
+        {
+          "text": "We do not sell, rent or trade your personal information to third parties for their marketing purposes.",
+          "expect": [
+            "privacy:negated_practice"
+          ],
+          "got": [
+            "privacy:negated_practice",
+            "privacy:sharing_ads_marketing",
+            "privacy:third_party_sharing"
+          ],
+          "pass": true
+        },
+        {
+          "text": "We never share your contact details with advertisers or data brokers.",
+          "expect": [
+            "privacy:negated_practice"
+          ],
+          "got": [
+            "privacy:negated_practice",
+            "privacy:sharing_ads_marketing",
+            "privacy:third_party_sharing"
+          ],
+          "pass": true
+        },
+        {
+          "text": "We do not collect any precise location data from your device.",
+          "expect": [
+            "privacy:negated_practice"
+          ],
+          "got": [
+            "privacy:first_party_collection",
+            "privacy:negated_practice",
+            "privacy:third_party_sharing"
+          ],
+          "pass": true
+        }
+      ]
+    },
+    "neutral": {
+      "pass_rate": 1.0,
+      "cases": [
+        {
+          "text": "Thank you for reading this notice. If you have questions, write to our support team.",
+          "got": [
+            "privacy:other"
+          ],
+          "pass": true
+        },
+        {
+          "text": "This page was last reviewed by our editorial team in spring.",
+          "got": [
+            "privacy:other"
+          ],
+          "pass": true
+        },
+        {
+          "text": "Our company was founded in a small garage and now has offices in three cities.",
+          "got": [
+            "privacy:other"
+          ],
+          "pass": true
+        }
+      ]
+    }
+  },
+  "out_of_scope": {
+    "words": 208,
+    "risky_flags": 0,
+    "per_1000_words": 0.0,
+    "warned": false
+  },
+  "long_document": {
+    "words": 55368,
+    "units": 801,
+    "seconds": 165.24,
+    "completed": true
+  }
+}

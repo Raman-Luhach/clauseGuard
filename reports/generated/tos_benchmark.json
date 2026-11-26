@@ -1,0 +1,72 @@
+{
+  "module": "tos",
+  "run": "tos-legal-bert-s13-20261024-033206",
+  "repeats": 5,
+  "machine": "arm64, 8 CPU threads, Darwin",
+  "screening": true,
+  "sizes": {
+    "short": {
+      "words": 500,
+      "ms": {
+        "segmentation": {
+          "p50": 12.1,
+          "p95": 19.36
+        },
+        "classification": {
+          "p50": 498.6,
+          "p95": 866.3000000000001
+        },
+        "findings_and_explanations": {
+          "p50": 0.7,
+          "p95": 1.6199999999999999
+        },
+        "total": {
+          "p50": 511.8,
+          "p95": 883.54
+        }
+      }
+    },
+    "medium": {
+      "words": 2500,
+      "ms": {
+        "segmentation": {
+          "p50": 60.1,
+          "p95": 82.6
+        },
+        "classification": {
+          "p50": 2702.5,
+          "p95": 3070.1
+        },
+        "findings_and_explanations": {
+          "p50": 3.0,
+          "p95": 7.1
+        },
+        "total": {
+          "p50": 2771.7,
+          "p95": 3158.6
+        }
+      }
+    },
+    "long": {
+      "words": 5000,
+      "ms": {
+        "segmentation": {
+          "p50": 100.9,
+          "p95": 120.69999999999999
+        },
+        "classification": {
+          "p50": 4844.7,
+          "p95": 5308.360000000001
+        },
+        "findings_and_explanations": {
+          "p50": 4.6,
+          "p95": 7.22
+        },
+        "total": {
+          "p50": 4941.8,
+          "p95": 5434.44
+        }
+      }
+    }
+  }
+}

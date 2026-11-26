@@ -1,0 +1,933 @@
+{
+  "llm": false,
+  "embedder": "minilm",
+  "reranker": true,
+  "qa": {
+    "metrics": {
+      "questions": 32,
+      "answerable": 26,
+      "unanswerable": 6,
+      "retrieval_hit@1": 0.808,
+      "retrieval_hit@3": 0.923,
+      "retrieval_hit@6": 0.962,
+      "answered": 1.0,
+      "citation_accuracy": 0.923,
+      "citation_precision_strict": 0.192,
+      "not_found_accuracy": 0.833,
+      "median_latency_ms": 646.0
+    },
+    "questions": [
+      {
+        "id": "tos-01",
+        "document": "tos",
+        "question": "Can GitHub change these terms, and will I be told?",
+        "answerable": true,
+        "answer": "These clauses of the document are the most relevant to your question; read them for the details.",
+        "source": "extractive",
+        "found": true,
+        "citations": [
+          "C363",
+          "C32",
+          "C364"
+        ],
+        "retrieval_rank": 1,
+        "citation_supported": true,
+        "all_citations_supported": false,
+        "correct_not_found": null,
+        "warnings": [],
+        "latency_ms": 2508.2
+      },
+      {
+        "id": "tos-02",
+        "document": "tos",
+        "question": "Can I cancel my account whenever I want?",
+        "answerable": true,
+        "answer": "These clauses of the document are the most relevant to your question; read them for the details.",
+        "source": "extractive",
+        "found": true,
+        "citations": [
+          "C310",
+          "C312",
+          "C24"
+        ],
+        "retrieval_rank": 1,
+        "citation_supported": true,
+        "all_citations_supported": false,
+        "correct_not_found": null,
+        "warnings": [],
+        "latency_ms": 408.2
+      },
+      {
+        "id": "tos-03",
+        "document": "tos",
+        "question": "Will I get a refund if I downgrade or stop paying part way through a month?",
+        "answerable": true,
+        "answer": "These clauses of the document are the most relevant to your question; read them for the details.",
+        "source": "extractive",
+        "found": true,
+        "citations": [
+          "C285"
+        ],
+        "retrieval_rank": 1,
+        "citation_supported": true,
+        "all_citations_supported": true,
+        "correct_not_found": null,
+        "warnings": [],
+        "latency_ms": 521.4
+      },
+      {
+        "id": "tos-04",
+        "document": "tos",
+        "question": "Can GitHub close my account without warning me?",
+        "answerable": true,
+        "answer": "These clauses of the document are the most relevant to your question; read them for the details.",
+        "source": "extractive",
+        "found": true,
+        "citations": [
+          "C320",
+          "C212",
+          "C122"
+        ],
+        "retrieval_rank": 1,
+        "citation_supported": true,
+        "all_citations_supported": false,
+        "correct_not_found": null,
+        "warnings": [],
+        "latency_ms": 683.9
+      },
+      {
+        "id": "tos-05",
+        "document": "tos",
+        "question": "How old do I have to be to use GitHub?",
+        "answerable": true,
+        "answer": "These clauses of the document are the most relevant to your question; read them for the details.",
+        "source": "extractive",
+        "found": true,
+        "citations": [
+          "C55",
+          "C90",
+          "C88"
+        ],
+        "retrieval_rank": 1,
+        "citation_supported": true,
+        "all_citations_supported": false,
+        "correct_not_found": null,
+        "warnings": [],
+        "latency_ms": 633.4
+      },
+      {
+        "id": "tos-06",
+        "document": "tos",
+        "question": "Who owns the content I post?",
+        "answerable": true,
+        "answer": "These clauses of the document are the most relevant to your question; read them for the details.",
+        "source": "extractive",
+        "found": true,
+        "citations": [
+          "C14",
+          "C120",
+          "C147"
+        ],
+        "retrieval_rank": 1,
+        "citation_supported": true,
+        "all_citations_supported": false,
+        "correct_not_found": null,
+        "warnings": [],
+        "latency_ms": 390.8
+      },
+      {
+        "id": "tos-07",
+        "document": "tos",
+        "question": "Which country's or state's law applies to these terms?",
+        "answerable": true,
+        "answer": "These clauses of the document are the most relevant to your question; read them for the details.",
+        "source": "extractive",
+        "found": true,
+        "citations": [
+          "C372"
+        ],
+        "retrieval_rank": 1,
+        "citation_supported": true,
+        "all_citations_supported": true,
+        "correct_not_found": null,
+        "warnings": [],
+        "latency_ms": 397.6
+      },
+      {
+        "id": "tos-08",
+        "document": "tos",
+        "question": "Is GitHub responsible if I lose money because the service goes down?",
+        "answerable": true,
+        "answer": "These clauses of the document are the most relevant to your question; read them for the details.",
+        "source": "extractive",
+        "found": true,
+        "citations": [
+          "C104",
+          "C343",
+          "C347"
+        ],
+        "retrieval_rank": 2,
+        "citation_supported": true,
+        "all_citations_supported": false,
+        "correct_not_found": null,
+        "warnings": [],
+        "latency_ms": 669.6
+      },
+      {
+        "id": "tos-09",
+        "document": "tos",
+        "question": "Can I get a copy of my repositories after my account is closed?",
+        "answerable": true,
+        "answer": "These clauses of the document are the most relevant to your question; read them for the details.",
+        "source": "extractive",
+        "found": true,
+        "citations": [
+          "C317",
+          "C314",
+          "C144"
+        ],
+        "retrieval_rank": 1,
+        "citation_supported": true,
+        "all_citations_supported": false,
+        "correct_not_found": null,
+        "warnings": [],
+        "latency_ms": 419.0
+      },
+      {
+        "id": "tos-10",
+        "document": "tos",
+        "question": "Does the subscription include free shipping on hardware orders?",
+        "answerable": false,
+        "answer": "ClauseGuard couldn't find a clause in this document that addresses your question.",
+        "source": "extractive",
+        "found": false,
+        "citations": [],
+        "retrieval_rank": null,
+        "citation_supported": null,
+        "all_citations_supported": null,
+        "correct_not_found": true,
+        "warnings": [],
+        "latency_ms": 371.9
+      },
+      {
+        "id": "tos-11",
+        "document": "tos",
+        "question": "How many vacation days do GitHub employees get?",
+        "answerable": false,
+        "answer": "ClauseGuard couldn't find a clause in this document that addresses your question.",
+        "source": "extractive",
+        "found": false,
+        "citations": [],
+        "retrieval_rank": null,
+        "citation_supported": null,
+        "all_citations_supported": null,
+        "correct_not_found": true,
+        "warnings": [],
+        "latency_ms": 691.9
+      },
+      {
+        "id": "privacy-01",
+        "document": "privacy",
+        "question": "Does GitHub sell my personal data?",
+        "answerable": true,
+        "answer": "These clauses of the document are the most relevant to your question; read them for the details.",
+        "source": "extractive",
+        "found": true,
+        "citations": [
+          "C8",
+          "C34",
+          "C36"
+        ],
+        "retrieval_rank": null,
+        "citation_supported": false,
+        "all_citations_supported": false,
+        "correct_not_found": null,
+        "warnings": [],
+        "latency_ms": 4294.7
+      },
+      {
+        "id": "privacy-02",
+        "document": "privacy",
+        "question": "Can I ask GitHub to delete my data?",
+        "answerable": true,
+        "answer": "These clauses of the document are the most relevant to your question; read them for the details.",
+        "source": "extractive",
+        "found": true,
+        "citations": [
+          "C73",
+          "C78",
+          "C31"
+        ],
+        "retrieval_rank": 1,
+        "citation_supported": true,
+        "all_citations_supported": false,
+        "correct_not_found": null,
+        "warnings": [],
+        "latency_ms": 2350.2
+      },
+      {
+        "id": "privacy-03",
+        "document": "privacy",
+        "question": "How long does GitHub keep my personal data?",
+        "answerable": true,
+        "answer": "These clauses of the document are the most relevant to your question; read them for the details.",
+        "source": "extractive",
+        "found": true,
+        "citations": [
+          "C41",
+          "C53",
+          "C31"
+        ],
+        "retrieval_rank": 1,
+        "citation_supported": true,
+        "all_citations_supported": false,
+        "correct_not_found": null,
+        "warnings": [],
+        "latency_ms": 1854.9
+      },
+      {
+        "id": "privacy-04",
+        "document": "privacy",
+        "question": "How do I contact GitHub about a privacy request?",
+        "answerable": true,
+        "answer": "These clauses of the document are the most relevant to your question; read them for the details.",
+        "source": "extractive",
+        "found": true,
+        "citations": [
+          "C78",
+          "C32",
+          "C4"
+        ],
+        "retrieval_rank": 1,
+        "citation_supported": true,
+        "all_citations_supported": false,
+        "correct_not_found": null,
+        "warnings": [],
+        "latency_ms": 1997.6
+      },
+      {
+        "id": "privacy-05",
+        "document": "privacy",
+        "question": "How does GitHub protect my data?",
+        "answerable": true,
+        "answer": "These clauses of the document are the most relevant to your question; read them for the details.",
+        "source": "extractive",
+        "found": true,
+        "citations": [
+          "C42",
+          "C41",
+          "C6"
+        ],
+        "retrieval_rank": 1,
+        "citation_supported": true,
+        "all_citations_supported": false,
+        "correct_not_found": null,
+        "warnings": [],
+        "latency_ms": 1294.1
+      },
+      {
+        "id": "privacy-06",
+        "document": "privacy",
+        "question": "Will I be notified if the privacy statement changes?",
+        "answerable": true,
+        "answer": "These clauses of the document are the most relevant to your question; read them for the details.",
+        "source": "extractive",
+        "found": true,
+        "citations": [
+          "C46",
+          "C5",
+          "C2"
+        ],
+        "retrieval_rank": 1,
+        "citation_supported": true,
+        "all_citations_supported": false,
+        "correct_not_found": null,
+        "warnings": [],
+        "latency_ms": 1371.1
+      },
+      {
+        "id": "privacy-07",
+        "document": "privacy",
+        "question": "What happens if my browser sends a Do Not Track signal?",
+        "answerable": true,
+        "answer": "These clauses of the document are the most relevant to your question; read them for the details.",
+        "source": "extractive",
+        "found": true,
+        "citations": [
+          "C67"
+        ],
+        "retrieval_rank": 1,
+        "citation_supported": true,
+        "all_citations_supported": true,
+        "correct_not_found": null,
+        "warnings": [],
+        "latency_ms": 1510.1
+      },
+      {
+        "id": "privacy-08",
+        "document": "privacy",
+        "question": "Does GitHub use cookies for analytics?",
+        "answerable": true,
+        "answer": "These clauses of the document are the most relevant to your question; read them for the details.",
+        "source": "extractive",
+        "found": true,
+        "citations": [
+          "C62",
+          "C54",
+          "C59"
+        ],
+        "retrieval_rank": 3,
+        "citation_supported": true,
+        "all_citations_supported": false,
+        "correct_not_found": null,
+        "warnings": [],
+        "latency_ms": 1253.2
+      },
+      {
+        "id": "privacy-09",
+        "document": "privacy",
+        "question": "Can I return a product within 30 days for a full refund?",
+        "answerable": false,
+        "answer": "ClauseGuard couldn't find a clause in this document that addresses your question.",
+        "source": "extractive",
+        "found": false,
+        "citations": [],
+        "retrieval_rank": null,
+        "citation_supported": null,
+        "all_citations_supported": null,
+        "correct_not_found": true,
+        "warnings": [],
+        "latency_ms": 1327.5
+      },
+      {
+        "id": "privacy-10",
+        "document": "privacy",
+        "question": "What interest rate is charged on late invoices?",
+        "answerable": false,
+        "answer": "ClauseGuard couldn't find a clause in this document that addresses your question.",
+        "source": "extractive",
+        "found": false,
+        "citations": [],
+        "retrieval_rank": null,
+        "citation_supported": null,
+        "all_citations_supported": null,
+        "correct_not_found": true,
+        "warnings": [],
+        "latency_ms": 1157.8
+      },
+      {
+        "id": "contract-01",
+        "document": "contract",
+        "question": "How long does this agreement last?",
+        "answerable": true,
+        "answer": "These clauses of the document are the most relevant to your question; read them for the details.",
+        "source": "extractive",
+        "found": true,
+        "citations": [
+          "C15",
+          "C16",
+          "C85"
+        ],
+        "retrieval_rank": 1,
+        "citation_supported": true,
+        "all_citations_supported": false,
+        "correct_not_found": null,
+        "warnings": [],
+        "latency_ms": 1796.6
+      },
+      {
+        "id": "contract-02",
+        "document": "contract",
+        "question": "Does the agreement renew automatically?",
+        "answerable": true,
+        "answer": "These clauses of the document are the most relevant to your question; read them for the details.",
+        "source": "extractive",
+        "found": true,
+        "citations": [
+          "C16",
+          "C73",
+          "C90"
+        ],
+        "retrieval_rank": 1,
+        "citation_supported": true,
+        "all_citations_supported": false,
+        "correct_not_found": null,
+        "warnings": [],
+        "latency_ms": 456.8
+      },
+      {
+        "id": "contract-03",
+        "document": "contract",
+        "question": "How much notice must be given to end the relationship?",
+        "answerable": true,
+        "answer": "These clauses of the document are the most relevant to your question; read them for the details.",
+        "source": "extractive",
+        "found": true,
+        "citations": [
+          "C17"
+        ],
+        "retrieval_rank": 1,
+        "citation_supported": true,
+        "all_citations_supported": true,
+        "correct_not_found": null,
+        "warnings": [],
+        "latency_ms": 520.5
+      },
+      {
+        "id": "contract-04",
+        "document": "contract",
+        "question": "What happens if one party breaches the agreement?",
+        "answerable": true,
+        "answer": "These clauses of the document are the most relevant to your question; read them for the details.",
+        "source": "extractive",
+        "found": true,
+        "citations": [
+          "C98",
+          "C65",
+          "C63"
+        ],
+        "retrieval_rank": 4,
+        "citation_supported": false,
+        "all_citations_supported": false,
+        "correct_not_found": null,
+        "warnings": [],
+        "latency_ms": 500.5
+      },
+      {
+        "id": "contract-05",
+        "document": "contract",
+        "question": "Which law governs the agreement?",
+        "answerable": true,
+        "answer": "These clauses of the document are the most relevant to your question; read them for the details.",
+        "source": "extractive",
+        "found": true,
+        "citations": [
+          "C80",
+          "C23",
+          "C97"
+        ],
+        "retrieval_rank": 1,
+        "citation_supported": true,
+        "all_citations_supported": false,
+        "correct_not_found": null,
+        "warnings": [],
+        "latency_ms": 446.1
+      },
+      {
+        "id": "contract-06",
+        "document": "contract",
+        "question": "How are disputes between the parties resolved?",
+        "answerable": true,
+        "answer": "These clauses of the document are the most relevant to your question; read them for the details.",
+        "source": "extractive",
+        "found": true,
+        "citations": [
+          "C76",
+          "C91"
+        ],
+        "retrieval_rank": 1,
+        "citation_supported": true,
+        "all_citations_supported": false,
+        "correct_not_found": null,
+        "warnings": [],
+        "latency_ms": 453.7
+      },
+      {
+        "id": "contract-07",
+        "document": "contract",
+        "question": "Does the customer have to carry insurance?",
+        "answerable": true,
+        "answer": "These clauses of the document are the most relevant to your question; read them for the details.",
+        "source": "extractive",
+        "found": true,
+        "citations": [
+          "C48",
+          "C50",
+          "C61"
+        ],
+        "retrieval_rank": 3,
+        "citation_supported": true,
+        "all_citations_supported": false,
+        "correct_not_found": null,
+        "warnings": [],
+        "latency_ms": 556.2
+      },
+      {
+        "id": "contract-08",
+        "document": "contract",
+        "question": "When does the customer have to pay for an order?",
+        "answerable": true,
+        "answer": "These clauses of the document are the most relevant to your question; read them for the details.",
+        "source": "extractive",
+        "found": true,
+        "citations": [
+          "C55",
+          "C56"
+        ],
+        "retrieval_rank": 1,
+        "citation_supported": true,
+        "all_citations_supported": true,
+        "correct_not_found": null,
+        "warnings": [],
+        "latency_ms": 638.9
+      },
+      {
+        "id": "contract-09",
+        "document": "contract",
+        "question": "What can the customer do with defective products?",
+        "answerable": true,
+        "answer": "These clauses of the document are the most relevant to your question; read them for the details.",
+        "source": "extractive",
+        "found": true,
+        "citations": [
+          "C52",
+          "C54"
+        ],
+        "retrieval_rank": 1,
+        "citation_supported": true,
+        "all_citations_supported": false,
+        "correct_not_found": null,
+        "warnings": [],
+        "latency_ms": 653.1
+      },
+      {
+        "id": "contract-10",
+        "document": "contract",
+        "question": "Is there a confidentiality obligation on the parties?",
+        "answerable": false,
+        "answer": "These clauses of the document are the most relevant to your question; read them for the details.",
+        "source": "extractive",
+        "found": true,
+        "citations": [
+          "C67"
+        ],
+        "retrieval_rank": null,
+        "citation_supported": null,
+        "all_citations_supported": null,
+        "correct_not_found": false,
+        "warnings": [],
+        "latency_ms": 623.3
+      },
+      {
+        "id": "contract-11",
+        "document": "contract",
+        "question": "How many paid vacation days does each employee get per year?",
+        "answerable": false,
+        "answer": "ClauseGuard couldn't find a clause in this document that addresses your question.",
+        "source": "extractive",
+        "found": false,
+        "citations": [],
+        "retrieval_rank": null,
+        "citation_supported": null,
+        "all_citations_supported": null,
+        "correct_not_found": true,
+        "warnings": [],
+        "latency_ms": 544.8
+      }
+    ]
+  },
+  "compare": {
+    "metrics": {
+      "pairs": 5,
+      "edits": 12,
+      "edit_recall": 1.0,
+      "spurious_changes": 0,
+      "change_precision": 1.0,
+      "effect_accuracy": "5/5",
+      "median_latency_ms": 14322.8
+    },
+    "pairs": [
+      {
+        "id": "tos-update",
+        "edits": 4,
+        "detected": 4,
+        "spurious": 0,
+        "spurious_changes": [],
+        "effect_correct": 1,
+        "effect_total": 1,
+        "reported": 4,
+        "verdict": "mixed",
+        "summary": [
+          "The risk score rose from 46 to 53 (out of 100; higher means more clauses that may work against you).",
+          "1 risky clause was added (1 high-risk): Arbitration.",
+          "1 clause was changed and became riskier: Unilateral change.",
+          "1 protective clause was removed.",
+          "Edited or removed clauses no longer contain: Notice before the terms change.",
+          "Protection no longer found anywhere in the document: You can take your content or data with you.",
+          "1 clause changed in ways that both add and remove risk."
+        ],
+        "protections_expected": 2,
+        "protections_correct": 2
+      },
+      {
+        "id": "privacy-update",
+        "edits": 3,
+        "detected": 3,
+        "spurious": 0,
+        "spurious_changes": [],
+        "effect_correct": 1,
+        "effect_total": 1,
+        "reported": 6,
+        "verdict": "mixed",
+        "summary": [
+          "The risk score stayed at 53 out of 100.",
+          "1 risky clause was added (1 high-risk): Sharing with third parties.",
+          "1 clause was changed and became riskier: Data retention.",
+          "1 protective clause was removed: Access, correction and deletion.",
+          "1 risky clause was removed: Data retention.",
+          "Edited or removed clauses no longer contain: How long your data is kept, You can have your data deleted.",
+          "1 clause changed in ways that both add and remove risk."
+        ]
+      },
+      {
+        "id": "contract-update",
+        "edits": 4,
+        "detected": 4,
+        "spurious": 0,
+        "spurious_changes": [],
+        "effect_correct": 2,
+        "effect_total": 2,
+        "reported": 4,
+        "verdict": "worse",
+        "summary": [
+          "The risk score rose from 56 to 73 (out of 100; higher means more clauses that may work against you).",
+          "2 risky clauses were added (2 high-risk): Non-compete, Liquidated damages.",
+          "1 clause was changed and became riskier: Termination for convenience.",
+          "1 protective clause was removed.",
+          "Protection no longer found anywhere in the document: Changes only in writing, agreed by both parties."
+        ],
+        "protections_expected": 1,
+        "protections_correct": 1
+      },
+      {
+        "id": "tos-formatting",
+        "edits": 0,
+        "detected": 0,
+        "spurious": 0,
+        "spurious_changes": [],
+        "effect_correct": 0,
+        "effect_total": 0,
+        "reported": 0,
+        "verdict": "unchanged",
+        "summary": [
+          "The risk score stayed at 46 out of 100.",
+          "The two documents contain the same clauses."
+        ]
+      },
+      {
+        "id": "privacy-reorder",
+        "edits": 1,
+        "detected": 1,
+        "spurious": 0,
+        "spurious_changes": [],
+        "effect_correct": 1,
+        "effect_total": 1,
+        "reported": 1,
+        "verdict": "unchanged",
+        "summary": [
+          "The risk score stayed at 53 out of 100.",
+          "1 clause changed, but none of the changes was flagged as adding or removing risk."
+        ]
+      }
+    ]
+  },
+  "protections": {
+    "metrics": {
+      "items": 25,
+      "correct": 25,
+      "accuracy": 1.0
+    },
+    "rows": [
+      {
+        "document": "examples/github-terms-of-service.txt",
+        "item": "notice_of_changes",
+        "expected": "present",
+        "got": "present"
+      },
+      {
+        "document": "examples/github-terms-of-service.txt",
+        "item": "notice_before_termination",
+        "expected": "missing",
+        "got": "missing"
+      },
+      {
+        "document": "examples/github-terms-of-service.txt",
+        "item": "right_to_cancel",
+        "expected": "present",
+        "got": "present"
+      },
+      {
+        "document": "examples/github-terms-of-service.txt",
+        "item": "refunds",
+        "expected": "missing",
+        "got": "missing"
+      },
+      {
+        "document": "examples/github-terms-of-service.txt",
+        "item": "data_export",
+        "expected": "present",
+        "got": "present"
+      },
+      {
+        "document": "examples/github-terms-of-service.txt",
+        "item": "arbitration_opt_out",
+        "expected": "not_applicable",
+        "got": "not_applicable"
+      },
+      {
+        "document": "examples/github-privacy-statement.txt",
+        "item": "access_to_data",
+        "expected": "present",
+        "got": "present"
+      },
+      {
+        "document": "examples/github-privacy-statement.txt",
+        "item": "data_deletion",
+        "expected": "present",
+        "got": "present"
+      },
+      {
+        "document": "examples/github-privacy-statement.txt",
+        "item": "opt_out_choices",
+        "expected": "present",
+        "got": "present"
+      },
+      {
+        "document": "examples/github-privacy-statement.txt",
+        "item": "data_security",
+        "expected": "present",
+        "got": "present"
+      },
+      {
+        "document": "examples/github-privacy-statement.txt",
+        "item": "retention_period",
+        "expected": "present",
+        "got": "present"
+      },
+      {
+        "document": "examples/github-privacy-statement.txt",
+        "item": "notice_of_policy_changes",
+        "expected": "present",
+        "got": "present"
+      },
+      {
+        "document": "examples/github-privacy-statement.txt",
+        "item": "privacy_contact",
+        "expected": "present",
+        "got": "present"
+      },
+      {
+        "document": "examples/github-privacy-statement.txt",
+        "item": "sale_of_data",
+        "expected": "present",
+        "got": "present"
+      },
+      {
+        "document": "examples/cuad-test-contract.txt",
+        "item": "liability_cap",
+        "expected": "missing",
+        "got": "missing"
+      },
+      {
+        "document": "examples/cuad-test-contract.txt",
+        "item": "termination_right",
+        "expected": "present",
+        "got": "present"
+      },
+      {
+        "document": "examples/cuad-test-contract.txt",
+        "item": "renewal_notice",
+        "expected": "present",
+        "got": "present"
+      },
+      {
+        "document": "examples/cuad-test-contract.txt",
+        "item": "cure_period",
+        "expected": "present",
+        "got": "present"
+      },
+      {
+        "document": "examples/cuad-test-contract.txt",
+        "item": "dispute_resolution",
+        "expected": "present",
+        "got": "present"
+      },
+      {
+        "document": "examples/cuad-test-contract.txt",
+        "item": "governing_law",
+        "expected": "present",
+        "got": "present"
+      },
+      {
+        "document": "examples/cuad-test-contract.txt",
+        "item": "confidentiality",
+        "expected": "missing",
+        "got": "missing"
+      },
+      {
+        "document": "examples/cuad-test-contract.txt",
+        "item": "written_amendments",
+        "expected": "present",
+        "got": "present"
+      },
+      {
+        "document": "tos-update",
+        "item": "(pair items)",
+        "expected": 2,
+        "got": 2
+      },
+      {
+        "document": "contract-update",
+        "item": "(pair items)",
+        "expected": 1,
+        "got": 1
+      }
+    ]
+  },
+  "agent": [
+    {
+      "message": "Compare the old and new privacy policy and tell me if anything got worse.",
+      "source": "planner",
+      "steps": [
+        "compare_documents"
+      ],
+      "citations": [
+        "B:C43",
+        "B:C41",
+        "A:C73"
+      ],
+      "answer": "The risk score stayed at 53 out of 100.\n1 risky clause was added (1 high-risk): Sharing with third parties.\n1 clause was changed and became riskier: Data retention.\n1 protective clause was removed: Access, correction and deletion.\n1 risky clause was removed: Data retention.\nEdited or removed clauses no longer contain: How long your data is kept, You can have your data deleted.\n1 clause changed in ways that both add and remove risk.\n- Added high-risk clause (Sharing with third parties). [B:C43]\n- Reworded medium-risk clause (Data retention). No longer contains: How long your data is kept. [B:C41]\n- Removed protection (Access, correction and deletion). No longer contains: You can have your data deleted. [A:C73]\n- Removed medium-risk clause (Data retention). No longer contains: You can have your data deleted. [A:C73]",
+      "warnings": [],
+      "latency_ms": 478.0
+    },
+    {
+      "message": "Can GitHub share my data with advertisers?",
+      "source": "planner",
+      "steps": [
+        "retrieve_clauses"
+      ],
+      "citations": [
+        "A:C20",
+        "A:C25",
+        "A:C21"
+      ],
+      "answer": "These clauses look most relevant to your question:\n- Sharing of Personal Data We may share Personal Data with the following recipients: [C20]\n- * Other Third-party Applications: Upon your instruction, we may share Personal Data with third-party applications available on our Marketplace. You are responsible for the data you instruct us to share with these applic… [C25]\n- * Abuse and Fraud Prevention Entities: We may disclose Personal Data based on a good faith belief it is needed to prevent fraud, abuse, or attacks on our Services, or to protect the safety of GitHub and our users. * Aff… [C21]",
+      "warnings": [],
+      "latency_ms": 1846.1
+    }
+  ],
+  "latency_ms": {
+    "analysis_cold": {
+      "tos": 8629.8,
+      "privacy": 9249.3,
+      "contract": 4012.4
+    },
+    "question_median": 646.0,
+    "question_max": 4294.7,
+    "comparison_median": 14322.8,
+    "agent": [
+      478.0,
+      1846.1
+    ]
+  }
+}

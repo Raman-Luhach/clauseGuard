@@ -1,0 +1,48 @@
+{
+  "tos": {
+    "metric": "macro_f1",
+    "comparison": {
+      "legal-bert-os": 0.38294938549582513,
+      "deberta": 0.22511987035251257,
+      "deberta-os": 0.35210282686357264
+    },
+    "winner": "legal-bert-os",
+    "seed_runs": {
+      "tos-legal-bert-os-s13-20261117-203059": 0.38294938549582513,
+      "tos-legal-bert-os-s42-20261117-200545": 0.45914404223227756,
+      "tos-legal-bert-os-s87-20261117-203833": 0.6369300266796023
+    },
+    "selected": "tos-legal-bert-os-s87-20261117-203833"
+  },
+  "privacy": {
+    "metric": "macro_f1",
+    "comparison": {
+      "privbert-os": 0.37633491450695744,
+      "deberta": 0.3115094348623925,
+      "deberta-os": 0.2704207884289185
+    },
+    "winner": "privbert-os",
+    "seed_runs": {
+      "privacy-privbert-os-s13-20261117-204021": 0.37633491450695744,
+      "privacy-privbert-os-s42-20261117-201453": 0.27453948757703567,
+      "privacy-privbert-os-s87-20261117-204703": 0.3008858858711387
+    },
+    "selected": "privacy-privbert-os-s13-20261117-204021"
+  },
+  "contract": {
+    "metric": "macro_f1",
+    "comparison": {
+      "legal-bert-r8": 0.09840020935164967,
+      "legal-bert-os-r8": 0.31809900728053975,
+      "deberta-r8": 0.080257162318558,
+      "deberta-os-r8": 0.17268360801470417
+    },
+    "winner": "legal-bert-os-r8",
+    "seed_runs": {
+      "contract-legal-bert-os-r8-s13-20261117-204957": 0.31809900728053975,
+      "contract-legal-bert-os-r8-s42-20261117-202305": 0.31960502841567573,
+      "contract-legal-bert-os-r8-s87-20261117-205729": 0.22930287323489296
+    },
+    "selected": "contract-legal-bert-os-r8-s42-20261117-202305"
+  }
+}

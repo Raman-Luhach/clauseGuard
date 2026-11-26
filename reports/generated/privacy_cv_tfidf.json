@@ -1,0 +1,740 @@
+{
+  "module": "privacy",
+  "model": "tfidf",
+  "folds": 5,
+  "seed": 42,
+  "summary": {
+    "micro F1": {
+      "mean": 0.7466238940950435,
+      "std": 0.014765849467398583
+    },
+    "macro F1": {
+      "mean": 0.7282014582117509,
+      "std": 0.01727664641038519
+    },
+    "macro PR-AUC": {
+      "mean": 0.8166581428166356,
+      "std": 0.009596205692832111
+    },
+    "any-risk precision": {
+      "mean": 0.8641434609724911,
+      "std": 0.04020863441133591
+    },
+    "any-risk recall": {
+      "mean": 0.8795245463436594,
+      "std": 0.04857895190561896
+    }
+  },
+  "folds_detail": [
+    {
+      "fold": 0,
+      "documents": 19,
+      "units": 785,
+      "chosen_C": 16.0,
+      "metrics": {
+        "n": 785,
+        "micro": {
+          "precision": 0.7073608617594255,
+          "recall": 0.7469194312796209,
+          "f1": 0.7266021207929921
+        },
+        "macro_f1": 0.7022533883635369,
+        "macro_pr_auc": 0.8026274875724374,
+        "macro_labels": 13,
+        "any_risk": {
+          "precision": 0.8212058212058212,
+          "recall": 0.9186046511627907,
+          "f1": 0.867178924259056,
+          "pr_auc": 0.9397597703445048
+        },
+        "per_label": {
+          "privacy:first_party_collection": {
+            "precision": 0.7344262295081967,
+            "recall": 0.875,
+            "f1": 0.7985739750445633,
+            "support": 256,
+            "predicted": 305,
+            "pr_auc": 0.8889663770946418,
+            "threshold": 0.3914733939863575
+          },
+          "privacy:third_party_sharing": {
+            "precision": 0.6952789699570815,
+            "recall": 0.81,
+            "f1": 0.7482678983833718,
+            "support": 200,
+            "predicted": 233,
+            "pr_auc": 0.8493946103270159,
+            "threshold": 0.37664100033394343
+          },
+          "privacy:user_choice": {
+            "precision": 0.6593406593406593,
+            "recall": 0.75,
+            "f1": 0.7017543859649122,
+            "support": 80,
+            "predicted": 91,
+            "pr_auc": 0.7913504868651249,
+            "threshold": 0.3054257883866967
+          },
+          "privacy:user_access": {
+            "precision": 0.5,
+            "recall": 0.7083333333333334,
+            "f1": 0.5862068965517241,
+            "support": 24,
+            "predicted": 34,
+            "pr_auc": 0.6577257795014408,
+            "threshold": 0.21145627692833738
+          },
+          "privacy:data_retention": {
+            "precision": 0.45454545454545453,
+            "recall": 0.23809523809523808,
+            "f1": 0.3125,
+            "support": 21,
+            "predicted": 11,
+            "pr_auc": 0.5146879108404483,
+            "threshold": 0.22944294433626844
+          },
+          "privacy:data_security": {
+            "precision": 0.9545454545454546,
+            "recall": 0.4772727272727273,
+            "f1": 0.6363636363636364,
+            "support": 44,
+            "predicted": 22,
+            "pr_auc": 0.7641818958377706,
+            "threshold": 0.7542878961792439
+          },
+          "privacy:policy_change": {
+            "precision": 0.9,
+            "recall": 0.9473684210526315,
+            "f1": 0.9230769230769231,
+            "support": 19,
+            "predicted": 20,
+            "pr_auc": 0.9425997592019263,
+            "threshold": 0.4184865800673673
+          },
+          "privacy:do_not_track": {
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1": 0.8571428571428571,
+            "support": 6,
+            "predicted": 8,
+            "pr_auc": 1.0,
+            "threshold": 0.06006100799377239
+          },
+          "privacy:international_audiences": {
+            "precision": 0.828125,
+            "recall": 0.9137931034482759,
+            "f1": 0.8688524590163934,
+            "support": 58,
+            "predicted": 64,
+            "pr_auc": 0.9440056392143107,
+            "threshold": 0.26524471043073955
+          },
+          "privacy:other": {
+            "precision": 0.6724137931034483,
+            "recall": 0.7058823529411765,
+            "f1": 0.6887417218543046,
+            "support": 221,
+            "predicted": 232,
+            "pr_auc": 0.7860774547737999,
+            "threshold": 0.3395651522184885
+          },
+          "privacy:sharing_ads_marketing": {
+            "precision": 0.8076923076923077,
+            "recall": 0.3088235294117647,
+            "f1": 0.44680851063829785,
+            "support": 68,
+            "predicted": 26,
+            "pr_auc": 0.6478805919018529,
+            "threshold": 0.7372340466958421
+          },
+          "privacy:negated_practice": {
+            "precision": 0.5625,
+            "recall": 0.675,
+            "f1": 0.6136363636363636,
+            "support": 40,
+            "predicted": 48,
+            "pr_auc": 0.6626690042704286,
+            "threshold": 0.12565093292182672
+          },
+          "privacy:change_without_personal_notice": {
+            "precision": 0.9,
+            "recall": 1.0,
+            "f1": 0.9473684210526315,
+            "support": 18,
+            "predicted": 20,
+            "pr_auc": 0.9846178286129267,
+            "threshold": 0.5304679961363555
+          }
+        }
+      }
+    },
+    {
+      "fold": 1,
+      "documents": 19,
+      "units": 680,
+      "chosen_C": 16.0,
+      "metrics": {
+        "n": 680,
+        "micro": {
+          "precision": 0.7070914696813977,
+          "recall": 0.7774011299435029,
+          "f1": 0.7405812701829925
+        },
+        "macro_f1": 0.7298675001913042,
+        "macro_pr_auc": 0.8267251776165648,
+        "macro_labels": 13,
+        "any_risk": {
+          "precision": 0.9154518950437318,
+          "recall": 0.8263157894736842,
+          "f1": 0.8686030428769018,
+          "pr_auc": 0.9494558073681203
+        },
+        "per_label": {
+          "privacy:first_party_collection": {
+            "precision": 0.8701923076923077,
+            "recall": 0.7327935222672065,
+            "f1": 0.7956043956043956,
+            "support": 247,
+            "predicted": 208,
+            "pr_auc": 0.90096074184242,
+            "threshold": 0.5852923712647986
+          },
+          "privacy:third_party_sharing": {
+            "precision": 0.8,
+            "recall": 0.8055555555555556,
+            "f1": 0.8027681660899654,
+            "support": 144,
+            "predicted": 145,
+            "pr_auc": 0.8923036585386658,
+            "threshold": 0.5342446918934937
+          },
+          "privacy:user_choice": {
+            "precision": 0.48,
+            "recall": 0.8695652173913043,
+            "f1": 0.6185567010309279,
+            "support": 69,
+            "predicted": 125,
+            "pr_auc": 0.7651120357078797,
+            "threshold": 0.21699020353255605
+          },
+          "privacy:user_access": {
+            "precision": 0.5675675675675675,
+            "recall": 0.9130434782608695,
+            "f1": 0.7,
+            "support": 23,
+            "predicted": 37,
+            "pr_auc": 0.839759535652489,
+            "threshold": 0.2377675119940737
+          },
+          "privacy:data_retention": {
+            "precision": 0.36363636363636365,
+            "recall": 0.4444444444444444,
+            "f1": 0.4,
+            "support": 9,
+            "predicted": 11,
+            "pr_auc": 0.4715183501534973,
+            "threshold": 0.32518050508089913
+          },
+          "privacy:data_security": {
+            "precision": 0.6904761904761905,
+            "recall": 0.8285714285714286,
+            "f1": 0.7532467532467533,
+            "support": 35,
+            "predicted": 42,
+            "pr_auc": 0.8428244210828703,
+            "threshold": 0.29088124212183547
+          },
+          "privacy:policy_change": {
+            "precision": 1.0,
+            "recall": 0.7272727272727273,
+            "f1": 0.8421052631578947,
+            "support": 22,
+            "predicted": 16,
+            "pr_auc": 0.9115432273040969,
+            "threshold": 0.810011994834029
+          },
+          "privacy:do_not_track": {
+            "precision": 1.0,
+            "recall": 0.8,
+            "f1": 0.8888888888888888,
+            "support": 5,
+            "predicted": 4,
+            "pr_auc": 1.0,
+            "threshold": 0.44648382877079856
+          },
+          "privacy:international_audiences": {
+            "precision": 0.9736842105263158,
+            "recall": 0.8409090909090909,
+            "f1": 0.9024390243902439,
+            "support": 44,
+            "predicted": 38,
+            "pr_auc": 0.9616858414173449,
+            "threshold": 0.6572318819599505
+          },
+          "privacy:other": {
+            "precision": 0.5985663082437276,
+            "recall": 0.835,
+            "f1": 0.697286012526096,
+            "support": 200,
+            "predicted": 279,
+            "pr_auc": 0.8063171730293675,
+            "threshold": 0.22698865397054901
+          },
+          "privacy:sharing_ads_marketing": {
+            "precision": 0.68,
+            "recall": 0.5,
+            "f1": 0.576271186440678,
+            "support": 34,
+            "predicted": 25,
+            "pr_auc": 0.6686583297177412,
+            "threshold": 0.7320572790791011
+          },
+          "privacy:negated_practice": {
+            "precision": 0.7586206896551724,
+            "recall": 0.7096774193548387,
+            "f1": 0.7333333333333333,
+            "support": 31,
+            "predicted": 29,
+            "pr_auc": 0.7735837749330527,
+            "threshold": 0.28061099618038277
+          },
+          "privacy:change_without_personal_notice": {
+            "precision": 1.0,
+            "recall": 0.6363636363636364,
+            "f1": 0.7777777777777778,
+            "support": 22,
+            "predicted": 14,
+            "pr_auc": 0.9131602196359174,
+            "threshold": 0.8109086063809867
+          }
+        }
+      }
+    },
+    {
+      "fold": 2,
+      "documents": 20,
+      "units": 573,
+      "chosen_C": 16.0,
+      "metrics": {
+        "n": 573,
+        "micro": {
+          "precision": 0.7519685039370079,
+          "recall": 0.764,
+          "f1": 0.7579365079365079
+        },
+        "macro_f1": 0.7237643218493681,
+        "macro_pr_auc": 0.8165130392757795,
+        "macro_labels": 13,
+        "any_risk": {
+          "precision": 0.86,
+          "recall": 0.8775510204081632,
+          "f1": 0.8686868686868687,
+          "pr_auc": 0.9324024488731062
+        },
+        "per_label": {
+          "privacy:first_party_collection": {
+            "precision": 0.791907514450867,
+            "recall": 0.8509316770186336,
+            "f1": 0.8203592814371258,
+            "support": 161,
+            "predicted": 173,
+            "pr_auc": 0.9017492632991398,
+            "threshold": 0.42765331778186133
+          },
+          "privacy:third_party_sharing": {
+            "precision": 0.8918918918918919,
+            "recall": 0.7734375,
+            "f1": 0.8284518828451883,
+            "support": 128,
+            "predicted": 111,
+            "pr_auc": 0.8818538806230605,
+            "threshold": 0.6595584988920034
+          },
+          "privacy:user_choice": {
+            "precision": 0.6166666666666667,
+            "recall": 0.8043478260869565,
+            "f1": 0.6981132075471698,
+            "support": 46,
+            "predicted": 60,
+            "pr_auc": 0.7716638659053197,
+            "threshold": 0.42954998027481583
+          },
+          "privacy:user_access": {
+            "precision": 0.75,
+            "recall": 0.7272727272727273,
+            "f1": 0.7384615384615385,
+            "support": 33,
+            "predicted": 32,
+            "pr_auc": 0.8850790566391065,
+            "threshold": 0.27125334327067196
+          },
+          "privacy:data_retention": {
+            "precision": 0.2647058823529412,
+            "recall": 0.6428571428571429,
+            "f1": 0.375,
+            "support": 14,
+            "predicted": 34,
+            "pr_auc": 0.40950973924516987,
+            "threshold": 0.09812264081726166
+          },
+          "privacy:data_security": {
+            "precision": 0.8125,
+            "recall": 0.7647058823529411,
+            "f1": 0.7878787878787878,
+            "support": 34,
+            "predicted": 32,
+            "pr_auc": 0.8780470007984175,
+            "threshold": 0.5640291402542239
+          },
+          "privacy:policy_change": {
+            "precision": 0.9375,
+            "recall": 0.6818181818181818,
+            "f1": 0.7894736842105263,
+            "support": 22,
+            "predicted": 16,
+            "pr_auc": 0.9196858970668955,
+            "threshold": 0.6923006515968799
+          },
+          "privacy:do_not_track": {
+            "precision": 0.8333333333333334,
+            "recall": 1.0,
+            "f1": 0.9090909090909091,
+            "support": 5,
+            "predicted": 6,
+            "pr_auc": 1.0,
+            "threshold": 0.07208797694798244
+          },
+          "privacy:international_audiences": {
+            "precision": 0.8679245283018868,
+            "recall": 0.8214285714285714,
+            "f1": 0.8440366972477065,
+            "support": 56,
+            "predicted": 53,
+            "pr_auc": 0.8963794605713673,
+            "threshold": 0.22869741189982712
+          },
+          "privacy:other": {
+            "precision": 0.6813186813186813,
+            "recall": 0.7560975609756098,
+            "f1": 0.7167630057803468,
+            "support": 164,
+            "predicted": 182,
+            "pr_auc": 0.8131095173361289,
+            "threshold": 0.30737075890655013
+          },
+          "privacy:sharing_ads_marketing": {
+            "precision": 0.8421052631578947,
+            "recall": 0.7619047619047619,
+            "f1": 0.8,
+            "support": 42,
+            "predicted": 38,
+            "pr_auc": 0.8465414944551282,
+            "threshold": 0.557044473741212
+          },
+          "privacy:negated_practice": {
+            "precision": 0.5555555555555556,
+            "recall": 0.18518518518518517,
+            "f1": 0.2777777777777778,
+            "support": 27,
+            "predicted": 9,
+            "pr_auc": 0.5071951916843677,
+            "threshold": 0.6460410032991544
+          },
+          "privacy:change_without_personal_notice": {
+            "precision": 0.875,
+            "recall": 0.7777777777777778,
+            "f1": 0.8235294117647058,
+            "support": 18,
+            "predicted": 16,
+            "pr_auc": 0.9038551429610335,
+            "threshold": 0.7264085878847999
+          }
+        }
+      }
+    },
+    {
+      "fold": 3,
+      "documents": 19,
+      "units": 653,
+      "chosen_C": 64.0,
+      "metrics": {
+        "n": 653,
+        "micro": {
+          "precision": 0.7376294591484465,
+          "recall": 0.7505854800936768,
+          "f1": 0.7440510737086478
+        },
+        "macro_f1": 0.7360124281128684,
+        "macro_pr_auc": 0.8131590231480463,
+        "macro_labels": 13,
+        "any_risk": {
+          "precision": 0.8933717579250721,
+          "recall": 0.8378378378378378,
+          "f1": 0.8647140864714087,
+          "pr_auc": 0.9547861185542554
+        },
+        "per_label": {
+          "privacy:first_party_collection": {
+            "precision": 0.7767857142857143,
+            "recall": 0.8018433179723502,
+            "f1": 0.7891156462585034,
+            "support": 217,
+            "predicted": 224,
+            "pr_auc": 0.9012172762770101,
+            "threshold": 0.41467753410393565
+          },
+          "privacy:third_party_sharing": {
+            "precision": 0.8970588235294118,
+            "recall": 0.7011494252873564,
+            "f1": 0.7870967741935484,
+            "support": 174,
+            "predicted": 136,
+            "pr_auc": 0.858995855854413,
+            "threshold": 0.6851980488645772
+          },
+          "privacy:user_choice": {
+            "precision": 0.6891891891891891,
+            "recall": 0.8095238095238095,
+            "f1": 0.7445255474452555,
+            "support": 63,
+            "predicted": 74,
+            "pr_auc": 0.8321867992421351,
+            "threshold": 0.30925684292779276
+          },
+          "privacy:user_access": {
+            "precision": 0.7857142857142857,
+            "recall": 0.7857142857142857,
+            "f1": 0.7857142857142857,
+            "support": 28,
+            "predicted": 28,
+            "pr_auc": 0.8872508527005586,
+            "threshold": 0.23838142177536237
+          },
+          "privacy:data_retention": {
+            "precision": 1.0,
+            "recall": 0.3076923076923077,
+            "f1": 0.47058823529411764,
+            "support": 13,
+            "predicted": 4,
+            "pr_auc": 0.5446913832639744,
+            "threshold": 0.5318493691314542
+          },
+          "privacy:data_security": {
+            "precision": 0.9130434782608695,
+            "recall": 0.5833333333333334,
+            "f1": 0.711864406779661,
+            "support": 36,
+            "predicted": 23,
+            "pr_auc": 0.8484647811683231,
+            "threshold": 0.6938010739464464
+          },
+          "privacy:policy_change": {
+            "precision": 0.75,
+            "recall": 0.8333333333333334,
+            "f1": 0.7894736842105263,
+            "support": 18,
+            "predicted": 20,
+            "pr_auc": 0.9128430049482683,
+            "threshold": 0.24256734036556
+          },
+          "privacy:do_not_track": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 5,
+            "predicted": 5,
+            "pr_auc": 1.0,
+            "threshold": 0.06647124287292965
+          },
+          "privacy:international_audiences": {
+            "precision": 0.9117647058823529,
+            "recall": 0.775,
+            "f1": 0.8378378378378378,
+            "support": 40,
+            "predicted": 34,
+            "pr_auc": 0.8605162297841368,
+            "threshold": 0.4155372423327959
+          },
+          "privacy:other": {
+            "precision": 0.6318181818181818,
+            "recall": 0.7808988764044944,
+            "f1": 0.6984924623115578,
+            "support": 178,
+            "predicted": 220,
+            "pr_auc": 0.7665085401590235,
+            "threshold": 0.20137504694035052
+          },
+          "privacy:sharing_ads_marketing": {
+            "precision": 0.5263157894736842,
+            "recall": 0.6666666666666666,
+            "f1": 0.5882352941176471,
+            "support": 45,
+            "predicted": 57,
+            "pr_auc": 0.7010780183912235,
+            "threshold": 0.36770661298092944
+          },
+          "privacy:negated_practice": {
+            "precision": 0.5,
+            "recall": 0.65,
+            "f1": 0.5652173913043478,
+            "support": 20,
+            "predicted": 26,
+            "pr_auc": 0.5442975382342222,
+            "threshold": 0.3421776308168822
+          },
+          "privacy:change_without_personal_notice": {
+            "precision": 0.7777777777777778,
+            "recall": 0.8235294117647058,
+            "f1": 0.8,
+            "support": 17,
+            "predicted": 18,
+            "pr_auc": 0.913017020901314,
+            "threshold": 0.2385446962862092
+          }
+        }
+      }
+    },
+    {
+      "fold": 4,
+      "documents": 20,
+      "units": 595,
+      "chosen_C": 256.0,
+      "metrics": {
+        "n": 595,
+        "micro": {
+          "precision": 0.7443249701314217,
+          "recall": 0.7846347607052897,
+          "f1": 0.7639484978540773
+        },
+        "macro_f1": 0.7491096525416765,
+        "macro_pr_auc": 0.8242659864703501,
+        "macro_labels": 13,
+        "any_risk": {
+          "precision": 0.8306878306878307,
+          "recall": 0.9373134328358209,
+          "f1": 0.8807854137447405,
+          "pr_auc": 0.9367419772340447
+        },
+        "per_label": {
+          "privacy:first_party_collection": {
+            "precision": 0.7222222222222222,
+            "recall": 0.8756476683937824,
+            "f1": 0.7915690866510539,
+            "support": 193,
+            "predicted": 234,
+            "pr_auc": 0.8903137185544582,
+            "threshold": 0.12450855418316412
+          },
+          "privacy:third_party_sharing": {
+            "precision": 0.7593582887700535,
+            "recall": 0.8606060606060606,
+            "f1": 0.8068181818181818,
+            "support": 165,
+            "predicted": 187,
+            "pr_auc": 0.8653729543359139,
+            "threshold": 0.31803210356969314
+          },
+          "privacy:user_choice": {
+            "precision": 0.6071428571428571,
+            "recall": 0.6415094339622641,
+            "f1": 0.6238532110091743,
+            "support": 53,
+            "predicted": 56,
+            "pr_auc": 0.6196086976823298,
+            "threshold": 0.257936260795285
+          },
+          "privacy:user_access": {
+            "precision": 0.7407407407407407,
+            "recall": 0.9523809523809523,
+            "f1": 0.8333333333333334,
+            "support": 21,
+            "predicted": 27,
+            "pr_auc": 0.9610389610389611,
+            "threshold": 0.1293467455544569
+          },
+          "privacy:data_retention": {
+            "precision": 1.0,
+            "recall": 0.35714285714285715,
+            "f1": 0.5263157894736842,
+            "support": 14,
+            "predicted": 5,
+            "pr_auc": 0.714340747404009,
+            "threshold": 0.4187152806158099
+          },
+          "privacy:data_security": {
+            "precision": 0.6428571428571429,
+            "recall": 0.782608695652174,
+            "f1": 0.7058823529411765,
+            "support": 23,
+            "predicted": 28,
+            "pr_auc": 0.8411463544118496,
+            "threshold": 0.11665017831101841
+          },
+          "privacy:policy_change": {
+            "precision": 0.8636363636363636,
+            "recall": 0.9047619047619048,
+            "f1": 0.8837209302325582,
+            "support": 21,
+            "predicted": 22,
+            "pr_auc": 0.9344424540976265,
+            "threshold": 0.10489227777819304
+          },
+          "privacy:do_not_track": {
+            "precision": 1.0,
+            "recall": 0.8,
+            "f1": 0.8888888888888888,
+            "support": 5,
+            "predicted": 4,
+            "pr_auc": 1.0,
+            "threshold": 0.49614365993504767
+          },
+          "privacy:international_audiences": {
+            "precision": 0.8679245283018868,
+            "recall": 0.8214285714285714,
+            "f1": 0.8440366972477065,
+            "support": 56,
+            "predicted": 53,
+            "pr_auc": 0.9233788989508737,
+            "threshold": 0.2300545249287197
+          },
+          "privacy:other": {
+            "precision": 0.7581699346405228,
+            "recall": 0.6946107784431138,
+            "f1": 0.725,
+            "support": 167,
+            "predicted": 153,
+            "pr_auc": 0.8050612830157221,
+            "threshold": 0.4564617782762683
+          },
+          "privacy:sharing_ads_marketing": {
+            "precision": 0.75,
+            "recall": 0.5526315789473685,
+            "f1": 0.6363636363636364,
+            "support": 38,
+            "predicted": 28,
+            "pr_auc": 0.6798080464524381,
+            "threshold": 0.480369185113676
+          },
+          "privacy:negated_practice": {
+            "precision": 0.6111111111111112,
+            "recall": 0.5789473684210527,
+            "f1": 0.5945945945945946,
+            "support": 19,
+            "predicted": 18,
+            "pr_auc": 0.5809970292664419,
+            "threshold": 0.13629542772634407
+          },
+          "privacy:change_without_personal_notice": {
+            "precision": 0.8181818181818182,
+            "recall": 0.9473684210526315,
+            "f1": 0.8780487804878049,
+            "support": 19,
+            "predicted": 22,
+            "pr_auc": 0.899948678903929,
+            "threshold": 0.11156157427936328
+          }
+        }
+      }
+    }
+  ]
+}
