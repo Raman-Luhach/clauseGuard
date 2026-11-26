@@ -337,7 +337,7 @@ def evaluate(log: Callable[[str], None] = print, out_dir: Path | None = None) ->
 def _write_rating_sheet(rows: list[dict], path: Path) -> None:
     """One row per question for the human ratings (1 = wrong/unfaithful, 3 = right/faithful)."""
     with open(path, "w", newline="", encoding="utf-8") as f:
-        writer = csv.writer(f)
+        writer = csv.writer(f, lineterminator="\n")  # LF, as in the rest of the repository
         writer.writerow(
             [
                 "id",
